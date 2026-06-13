@@ -1,0 +1,110 @@
+@startuml BottleDropContextMap
+
+title Bottle Drop Platform : Context Map
+
+left to right direction
+
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam wrapWidth 220
+skinparam maxMessageSize 120
+
+skinparam component {
+  BackgroundColor White
+  BorderColor Black
+  FontColor Black
+}
+
+skinparam note {
+  BackgroundColor White
+  BorderColor Black
+}
+
+' ====
+' Bounded Contexts
+' ====
+
+component "User & Access Context\n\nUsers, roles, credentials,\nauthentication and access information" as UAC <<Bounded Context>>
+
+component "Warehouse & Supply Context\n\nCentral warehouse, beverage stock,\nempty bottle stock, refill processing,\nsupply dispatch and received empties" as WSC <<Bounded Context>>
+
+component "Bar & Sales Context\n\nBars, bar stock, beverage purchases,\nstock threshold checks and refill requests" as BSC <<Bounded Context>>
+
+component "Bottle Drop & Empties Context\n\nBottle drop points, empty returns,\ncapacity checks, full reports and\nempties transfer" as BDEC <<Bounded Context>>
+
+' ====
+' Context Mapping Relationships
+' ====
+
+BSC --> WSC : Customer / Supplier\nRefill request, refill status, supply dispatch
+
+BDEC --> WSC : Customer / Supplier\nEmpties transfer, transfer confirmation
+
+WSC --> UAC : Open Host Service / Conformist\nUses user and role information
+
+BSC --> UAC : Open Host Service / Conformist\nUses bartender and visitor roles
+
+BDEC --> UAC : Open Host Service / Conformist\nUses visitor and warehouse staff roles
+
+BSC .. BDEC : Separate Ways\nNo direct communication in current scope
+
+' ======
+' Notes
+' ======
+
+note right of WSC
+  Assigned responsibility: Anjali
+
+  Main concepts:
+  - Warehouse
+  - WarehouseStockItem
+  - BeverageType
+  - EmptyBottleStock
+  - RefillRequest
+  - SupplyDispatch
+  - EmptiesTransfer
+end note
+
+note bottom of UAC
+  User & Access exposes access-related
+  information through a stable interface.
+  Other contexts conform to this model
+  instead of directly accessing user data.
+end note
+
+note bottom of BSC
+  Bar & Sales is a customer of
+  Warehouse & Supply because bars
+  depend on the warehouse for
+  replenishment.
+end note
+
+note bottom of BDEC
+  Bottle Drop & Empties is a customer of
+  Warehouse & Supply because collected
+  empties are transferred back to the
+  warehouse.
+end note
+
+legend right
+  == Vernon-style Context Map Labels ==
+
+  Customer / Supplier:
+  One context depends on another context
+  for a required business capability.
+
+  Open Host Service:
+  A context exposes a stable interface
+  that other contexts can use.
+
+  Conformist:
+  A consuming context follows the model
+  exposed by the upstream context.
+
+  Separate Ways:
+  Contexts are intentionally kept
+  independent and do not directly integrate
+  in the current scope.
+endlegend
+
+@enduml
