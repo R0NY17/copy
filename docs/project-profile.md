@@ -326,6 +326,9 @@ This subsection refines the bounded contexts using Domain-Driven Design (DDD) ta
 #### Bar & Sales Context
 ![Bar & Sales Tactical Design](assignments/assignment-04/bar-sales-tactical-design.png)
 
+### Bottle Drop & Empties
+![Bottle drop & empties Tactical Design](assignments/assignment-04/bottle-drop-empties-tactical-design.png)
+
 ---
 
 ## Architecture Design
