@@ -27,12 +27,12 @@ The central warehouse stores beverages and returned empty bottles. Bars sell bev
 
 | Bounded Context | Main Responsibility | Responsible Team Member |
 |---|---|---|
-| User & Access Context | User accounts, roles, authentication, and access control | Team Member 1 |
-| Warehouse & Supply Context | Central warehouse stock, refill processing, supply dispatch, and received empties | Anjali |
-| Bar & Sales Context | Bar management, beverage stock at bars, purchases, and refill request creation | Team Member 3 |
-| Bottle Drop & Empties Context | Bottle drop points, empty bottle returns, full detection, and empties transfer | Team Member 4 |
+| User & Access Context | User accounts, roles, authentication, and access control | Anjali Bodke |
+| Warehouse & Supply Context | Central warehouse stock, refill processing, supply dispatch, and received empties | Franklin Viegas |
+| Bar & Sales Context | Bar management, beverage stock at bars, purchases, and refill request creation | Yug Dave |
+| Bottle Drop & Empties Context | Bottle drop points, empty bottle returns, full detection, and empties transfer | Aftab Makandar |
 
-The four bounded contexts were selected because they represent clearly separated business capabilities in the Bottle Drop scenario. This also supports the team structure because each team member can take responsibility for one bounded context.
+The four bounded contexts were selected because they represent clearly separated business capabilities in the Bottle Drop scenario. This also supports the team structure because each team member takes responsibility for one bounded context.
 
 ---
 
@@ -91,7 +91,6 @@ The internal user model should remain inside the User & Access Context. Other co
 
 The Warehouse & Supply Context is responsible for the central warehouse and all supply-related operations. It manages beverage stock, empty bottle stock, refill requests from bars, supply dispatches, and received empties from bottle drop points.
 
-This is the bounded context assigned to Anjali.
 
 ### 5.2 Responsibilities
 

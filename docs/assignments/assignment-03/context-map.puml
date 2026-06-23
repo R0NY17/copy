@@ -53,19 +53,16 @@ BSC .. BDEC : Separate Ways\nNo direct communication in current scope
 ' ======
 
 note right of WSC
-  Assigned responsibility: Anjali
+  Assigned responsibility: Franklin Viegas
 
-  Main concepts:
-  - Warehouse
-  - WarehouseStockItem
-  - BeverageType
-  - EmptyBottleStock
-  - RefillRequest
-  - SupplyDispatch
-  - EmptiesTransfer
+  Warehouse & Supply acts as a supplier
+  to Bar & Sales and receives collected
+  empties from Bottle Drop & Empties.
 end note
 
 note bottom of UAC
+  Assigned responsibility: Anjali Bodke
+
   User & Access exposes access-related
   information through a stable interface.
   Other contexts conform to this model
@@ -73,6 +70,8 @@ note bottom of UAC
 end note
 
 note bottom of BSC
+  Assigned responsibility: Yug Dave
+
   Bar & Sales is a customer of
   Warehouse & Supply because bars
   depend on the warehouse for
@@ -80,6 +79,8 @@ note bottom of BSC
 end note
 
 note bottom of BDEC
+  Assigned responsibility: Aftab Makandar
+
   Bottle Drop & Empties is a customer of
   Warehouse & Supply because collected
   empties are transferred back to the
