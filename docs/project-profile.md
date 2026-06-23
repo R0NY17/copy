@@ -1,6 +1,8 @@
 # Bottle Drop Platform — Project Profile
 
-## 1. Project Summary
+## Summary
+
+### 1. Project Summary
 
 The **Bottle Drop Platform** is a distributed beverage management system for large events, festivals, and similar event environments. The platform supports the management of beverage stock, bar supplies, beverage sales, empty bottle returns, and warehouse operations.
 
@@ -10,7 +12,7 @@ The project follows **Domain-Driven Design (DDD)** principles. The overall domai
 
 ---
 
-## 2. Scenario Description
+### 2. Scenario Description
 
 The platform is designed for large events where beverages are supplied from a central warehouse to multiple bars. Visitors can purchase beverages from bars and return empty bottles to bottle drop points distributed throughout the event area.
 
@@ -31,7 +33,7 @@ The transportation of drinks and empties can be simulated by sending messages be
 
 ---
 
-## 3. Project Objectives
+### 3. Project Objectives
 
 The objective of the Bottle Drop Platform is to design and later implement a microservice-based system that supports beverage management at large events.
 
@@ -47,7 +49,9 @@ The project focuses on:
 
 ---
 
-## 4. Functional Requirements
+## Functionality
+
+### 4. Functional requirements
 
 | ID | Requirement | Description | Priority | Main Actors |
 |---|---|---|---|---|
@@ -71,7 +75,7 @@ The project focuses on:
 
 ---
 
-## 5. Actors and Roles
+### 5. Actors and Roles
 
 | Actor / Role | Description |
 |---|---|
@@ -85,9 +89,11 @@ For this project, the role **Stockist** is considered part of the **Warehouse St
 
 ---
 
-## 6. Domain Concepts
+### 6. Description of the domain concepts (domain model)
 
-The following domain concepts are relevant for the Bottle Drop Platform.
+The following domain concepts and their relationships are visualized in the domain model.
+
+![Domain Model](assignments/assignment-02/domain-model.png)
 
 ### User
 
@@ -313,7 +319,18 @@ Possible status values:
 
 ---
 
-## 7. Bounded Contexts
+### Tactical Design (Assignment 4)
+
+This subsection refines the bounded contexts using Domain-Driven Design (DDD) tactical design building blocks (Entities, Value Objects, Aggregates, Repositories, Services, and Factories).
+
+#### Bar & Sales Context
+![Bar & Sales Tactical Design](assignments/assignment-04/bar-sales-tactical-design.png)
+
+---
+
+## Architecture Design
+
+### 7. Bounded Contexts
 
 The system is divided into four bounded contexts. Each bounded context represents a separate business responsibility and will later be implemented as an independent microservice.
 
@@ -326,20 +343,50 @@ The system is divided into four bounded contexts. Each bounded context represent
 
 ---
 
-## 8. Team Responsibility Split
+### 8. Team Responsibility Split
 
-| Team Member | Bounded Context | Later Microservice |
+| Team Member | Bounded Context | Planned Microservice |
 |---|---|---|
-| Team Member 1 | User & Access Context | user-access-service |
-| Anjali | Warehouse & Supply Context | warehouse-supply-service |
-| Team Member 3 | Bar & Sales Context | bar-sales-service |
-| Team Member 4 | Bottle Drop & Empties Context | bottle-drop-empties-service |
+| Anjali Bodke | User & Access Context | user-access-service |
+| Franklin Viegas | Warehouse & Supply Context | warehouse-supply-service |
+| Yug Dave | Bar & Sales Context | bar-sales-service |
+| Aftab Makandar | Bottle Drop & Empties Context | bottle-drop-empties-service |
 
-Each team member is responsible for the analysis, design, documentation, and later implementation of their assigned bounded context.
+Each team member is responsible for the analysis, design, documentation, and implementation of their assigned bounded context.
 
 ---
 
-## 9. Detailed Responsibility: Warehouse & Supply Context
+### 9. Detailed Responsibility: User & Access Context
+
+The **User & Access Context** is responsible for managing users, roles, and access-related information.
+
+### Main Responsibilities
+
+- Register and manage platform users
+- Manage user roles
+- Support login and authentication
+- Provide role and access information to other contexts
+- Distinguish between planner, warehouse staff, bartender, and visitor roles
+
+### Main Domain Concepts
+
+- User
+- Role
+- Credentials
+
+### External Interactions
+
+The User & Access Context interacts with:
+
+| External Context | Reason for Interaction |
+|---|---|
+| Warehouse & Supply Context | Checks whether a user is warehouse staff. |
+| Bar & Sales Context | Checks whether a user is a bartender or visitor. |
+| Bottle Drop & Empties Context | Checks whether a user is a visitor or warehouse staff. |
+
+---
+
+### 10. Detailed Responsibility: Warehouse & Supply Context
 
 The **Warehouse & Supply Context** is responsible for managing the central warehouse and supply-related processes.
 
@@ -376,7 +423,74 @@ The Warehouse & Supply Context interacts with:
 
 ---
 
-## 10. Context Relationships
+### 11. Detailed Responsibility: Bar & Sales Context
+
+The **Bar & Sales Context** is responsible for bars, bar-level beverage stock, beverage purchases, and the creation of refill requests.
+
+### Main Responsibilities
+
+- Manage bars
+- Track beverage stock at each bar
+- Provide bar status information to bartenders
+- Handle beverage purchases by visitors
+- Reduce bar stock after purchases
+- Detect low stock at bars
+- Create refill requests for the warehouse
+
+### Main Domain Concepts
+
+- Bar
+- BarStockItem
+- BeverageType
+- Purchase
+- PurchaseItem
+- RefillRequest
+
+### External Interactions
+
+The Bar & Sales Context interacts with:
+
+| External Context | Reason for Interaction |
+|---|---|
+| Warehouse & Supply Context | Receives refill request status and supply dispatch result. Sends refill requests. |
+| User & Access Context | Uses role and access information to authorize bar operations. |
+
+---
+
+### 12. Detailed Responsibility: Bottle Drop & Empties Context
+
+The **Bottle Drop & Empties Context** is responsible for managing bottle drop points, handling empty bottle returns, and initiating transfers of empties to the warehouse.
+
+### Main Responsibilities
+
+- Manage bottle drop points
+- Track the capacity of each bottle drop point
+- Track the current empties stock of each bottle drop point
+- Accept empty bottle returns from visitors
+- Stop accepting bottles when capacity is reached
+- Allow visitors to report that a bottle drop point is full
+- Provide bottle drop point status information to warehouse staff or stockists
+- Initiate empty bottle transfers to the warehouse
+
+### Main Domain Concepts
+
+- BottleDropPoint
+- EmptyBottleReturn
+- FullBottleDropReport
+- EmptiesTransfer
+
+### External Interactions
+
+The Bottle Drop & Empties Context interacts with:
+
+| External Context | Reason for Interaction |
+|---|---|
+| Warehouse & Supply Context | Receives transfer confirmation. Sends empties transfers. |
+| User & Access Context | Uses role and access information to authorize bottle drop operations. |
+
+---
+
+### 13. Context Relationships
 
 The bounded contexts communicate through clearly defined interfaces.
 
@@ -394,7 +508,7 @@ These relationships will be modeled in the Assignment 3 context map using Vernon
 
 ---
 
-## 11. Architecture Direction
+### 14. Architecture Direction
 
 The project follows a microservice architecture. However, in the current design phase, the focus is first on bounded contexts and their relationships.
 
@@ -411,7 +525,7 @@ Each microservice will own its own domain model and should avoid sharing interna
 
 ---
 
-## 12. Communication Between Services
+### 15. Communication Between Services
 
 The planned communication style is synchronous REST communication for the basic implementation.
 
@@ -426,7 +540,9 @@ For transport simulation, drinks and empties do not need to be physically modele
 
 ---
 
-## 13. Technology Stack
+## Implementation
+
+### Technologies
 
 | Technology | Purpose |
 |---|---|
@@ -443,7 +559,9 @@ For transport simulation, drinks and empties do not need to be physically modele
 
 ---
 
-## 14. Repository Structure
+### Solution architecture
+
+#### 17. Repository Structure
 
 Current documentation structure:
 
@@ -475,7 +593,7 @@ bottle-drop-platform/
 
 ---
 
-## 15. Scope of Current Assignment
+#### 18. Scope of Current Assignment
 
 The current focus is Assignment 3.
 
@@ -492,7 +610,7 @@ Implementation with Spring Boot will be handled in a later assignment.
 
 ---
 
-## 16. Modeling Decisions
+#### 19. Modeling Decisions
 
 The following modeling decisions were made for clarity and maintainability:
 
@@ -510,7 +628,7 @@ The following modeling decisions were made for clarity and maintainability:
 
 ---
 
-## 17. Conclusion
+## Conclusion
 
 The Bottle Drop Platform is structured into four bounded contexts that reflect the main business areas of the scenario: users and roles, warehouse supply, bar sales, and bottle drop management.
 
