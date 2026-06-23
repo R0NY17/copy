@@ -38,7 +38,7 @@ The system is divided into four bounded contexts:
 | Bar & Sales Context | Bar management, beverage purchases, bar stock, and refill request creation | `bar-sales-service` |
 | Bottle Drop & Empties Context | Bottle drop points, empty bottle returns, full detection, and empties transfer | `bottle-drop-empties-service` |
 
-Each team member is responsible for one bounded context. The **Warehouse & Supply Context** is assigned to **Anjali**.
+Each team member is responsible for one bounded context, as detailed in the documentation.
 
 ---
 
@@ -51,6 +51,7 @@ Relevant files:
 | File | Description |
 |---|---|
 | [`docs/project-profile.md`](docs/project-profile.md) | Cleaned project profile with scenario, requirements, domain concepts, and architecture direction |
+| [`docs/assignments/assignment-02/domain-model.png`](docs/assignments/assignment-02/domain-model.png) | Exported Domain Model |
 | [`docs/assignments/assignment-03/bounded-context.md`](docs/assignments/assignment-03/bounded-context.md) | Bounded contexts, responsibilities, domain concepts, shared concepts, and relationships |
 | [`docs/assignments/assignment-03/context-map.puml`](docs/assignments/assignment-03/context-map.puml) | PlantUML source file for the context map |
 | [`docs/assignments/assignment-03/context-map.png`](docs/assignments/assignment-03/context-map.png) | Exported context map diagram |
@@ -105,6 +106,24 @@ Later integration will include:
 
 ---
 
+## User & Access Context
+
+The **User & Access Context** is responsible for:
+
+- Registering and managing platform users
+- Managing user roles
+- Supporting login and authentication
+- Providing role and access information to other contexts
+- Distinguishing between planner, warehouse staff, bartender, and visitor roles
+
+Main domain concepts:
+
+- `User`
+- `Role`
+- `Credentials`
+
+---
+
 ## Warehouse & Supply Context
 
 The **Warehouse & Supply Context** is responsible for:
@@ -126,6 +145,51 @@ Main domain concepts:
 - `EmptyBottleStock`
 - `RefillRequest`
 - `SupplyDispatch`
+- `EmptiesTransfer`
+
+---
+
+## Bar & Sales Context
+
+The **Bar & Sales Context** is responsible for:
+
+- Managing bars
+- Tracking beverage stock at each bar
+- Providing bar status information to bartenders
+- Handling beverage purchases by visitors
+- Reducing bar stock after purchases
+- Detecting low stock at bars
+- Creating refill requests for the warehouse
+
+Main domain concepts:
+
+- `Bar`
+- `BarStockItem`
+- `BeverageType`
+- `Purchase`
+- `PurchaseItem`
+- `RefillRequest`
+
+---
+
+## Bottle Drop & Empties Context
+
+The **Bottle Drop & Empties Context** is responsible for:
+
+- Managing bottle drop points
+- Tracking the capacity of each bottle drop point
+- Tracking the current empties stock of each bottle drop point
+- Accepting empty bottle returns from visitors
+- Stopping accepting bottles when capacity is reached
+- Allowing visitors to report that a bottle drop point is full
+- Providing bottle drop point status information to warehouse staff or stockists
+- Initiating empty bottle transfers to the warehouse
+
+Main domain concepts:
+
+- `BottleDropPoint`
+- `EmptyBottleReturn`
+- `FullBottleDropReport`
 - `EmptiesTransfer`
 
 ---
