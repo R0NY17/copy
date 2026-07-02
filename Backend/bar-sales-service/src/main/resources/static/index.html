@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BottleDrop HQ</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+  <style type="text/tailwindcss">
+    @theme {
+      --font-inter: 'Inter', system-ui, sans-serif;
+      --color-brand-primary: #3b82f6; /* Blue 500 */
+      --color-brand-hover: #2563eb;   /* Blue 600 */
+      --color-brand-light: #eff6ff;   /* Blue 50 */
+      --color-brand-lighter: #f8fafc; /* Slate 50 */
+    }
+    
+    body {
+      font-family: var(--font-inter);
+      background-color: #fbfbfc;
+    }
+
+    .btn-primary {
+      background-color: var(--color-brand-primary);
+      color: white;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 16px;
+      border-radius: 6px;
+      transition: all 150ms;
+      border: 1px solid var(--color-brand-hover);
+      cursor: pointer;
+    }
+    .btn-primary:hover { background-color: var(--color-brand-hover); }
+    
+    .btn-secondary {
+      background-color: white;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 16px;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+      transition: all 150ms;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { background-color: var(--color-brand-lighter); color: var(--color-brand-hover); border-color: var(--color-brand-light); }
+
+    .input-field {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 13px;
+      width: 100%;
+      outline: none;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+      color: #334155;
+    }
+    .input-field:focus { 
+      border-color: var(--color-brand-primary); 
+      box-shadow: 0 0 0 2px rgba(192, 92, 103, 0.15); 
+    }
+    
+    fieldset { border: none; padding: 0; margin: 0; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="flex h-screen overflow-hidden text-slate-800 antialiased">
+
+  <aside class="w-64 bg-[#f8fafc] border-r border-slate-200 flex flex-col h-full shrink-0 relative z-20">
+    <header class="py-6 flex items-center justify-center border-b border-slate-200/60">
+      <div class="flex items-center justify-center w-full px-4">
+        <img src="logo.png" alt="BottleDrop Logo" class="w-full max-h-40 object-contain" onerror="this.style.display='none'; document.getElementById('fallback-logo').style.display='block';">
+        
+        <div id="fallback-logo" style="display:none;" class="text-center">
+          <h1 id="ui-app-name" class="font-bold text-[18px] leading-tight text-brand-primary">BottleDrop HQ</h1>
+          <p id="ui-module-name" class="text-[11px] text-slate-500 font-medium uppercase tracking-wider mt-1">Keep the drinks flowing</p>
+        </div>
+      </div>
+    </header>
+
+    <nav class="flex-1 overflow-y-auto py-6 px-4 space-y-8" aria-label="Sidebar Navigation">
+      <section>
+        <h2 class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-3 px-2">General</h2>
+        <ul class="space-y-1">
+          <li>
+            <button onclick="switchTab('dashboard')" id="nav-dashboard" class="w-full flex items-center gap-3 px-2 py-2 rounded-md text-[13px] font-medium bg-brand-light text-brand-hover transition-colors">
+              <svg class="w-5 h-5 shrink-0" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 60h24" />
+                <path d="M32 60V40" />
+                <path d="M32 40L10 16h44L32 40z" />
+                <path d="M18 26 Q 25 20 32 26 T 46 26" />
+                <path d="M32 32L46 6" />
+              </svg>
+              Dashboard
+            </button>
+          </li>
+          <li>
+            <button onclick="switchTab('management')" id="nav-management" class="w-full flex items-center gap-3 px-2 py-2 rounded-md text-[13px] font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors">
+              <svg class="w-5 h-5 shrink-0" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M28 8h24v8l-6 12v30h-16" />
+                <path d="M46 32h8v14h-8" />
+                <path d="M10 20h26v6H10z" />
+                <path d="M14 26l-6 14v18h30V40l-6-14" />
+                <path d="M18 44h10v6H18z" />
+              </svg>
+              Management
+            </button>
+          </li>
+          <li>
+            <button onclick="switchTab('simulator')" id="nav-simulator" class="w-full flex items-center gap-3 px-2 py-2 rounded-md text-[13px] font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors">
+              <svg class="w-5 h-5 shrink-0" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 14l6 2 6 30h32" />
+                <circle cx="22" cy="56" r="4" />
+                <circle cx="44" cy="56" r="4" />
+                <path d="M14 24h46l-8 22H22" />
+                <path d="M20 6l6-2 2 6-6 2z M23 12l1 6c2 2 4 2 6 6" />
+                <path d="M34 6l6-2 2 6-6 2z M37 12l1 6c2 2 4 2 6 6" />
+                <path d="M24 24l2 22 M34 24l4 22 M44 24l4 22" />
+              </svg>
+              Purchase Simulator
+            </button>
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <div class="flex items-center justify-between mb-3 px-2">
+          <h2 class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider" id="sidebar-list-title">Your Bars</h2>
+        </div>
+        <ul id="sidebar-dynamic-list" class="space-y-1">
+        </ul>
+      </section>
+      
+    </nav>
+  </aside>
+
+  <main class="flex-1 flex flex-col min-w-0 bg-white relative">
+    
+    <header class="h-20 flex items-center justify-between px-8 border-b border-slate-200 sticky top-0 bg-white z-10">
+      <div class="flex items-center gap-2 text-[13px] font-medium text-slate-500">
+        <span class="hover:text-slate-900 cursor-pointer" id="ui-breadcrumb-parent">BottleDrop HQ</span>
+        <span>/</span>
+        <span class="text-slate-900 font-semibold" id="header-title">Live Dashboard</span>
+      </div>
+      <button onclick="refreshData()" class="text-xs font-medium text-brand-primary hover:text-brand-hover flex items-center gap-1 transition-colors">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+        Sync Data
+      </button>
+    </header>
+
+    <div class="flex-1 overflow-y-auto">
+      
+      <section id="view-dashboard" class="p-8 max-w-[1200px] mx-auto w-full">
+        <header class="mb-8 flex items-center gap-4">
+          <div class="w-10 h-10 bg-brand-light text-brand-primary rounded-lg flex items-center justify-center shadow-sm border border-brand-primary/20">
+            <svg class="w-7 h-7" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 60h24" />
+              <path d="M32 60V40" />
+              <path d="M32 40L10 16h44L32 40z" />
+              <path d="M18 26 Q 25 20 32 26 T 46 26" />
+              <path d="M32 32L46 6" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-2xl font-bold text-slate-900 leading-tight">Live Stock & Refills</h2>
+            <p class="text-[13px] text-slate-500 mt-1">Monitor all your bar operations here.</p>
+          </div>
+        </header>
+
+        <article class="bg-white border border-slate-200 rounded-xl shadow-sm mb-10 overflow-hidden">
+          <header class="px-6 py-4 border-b border-slate-200 bg-slate-50/50 flex justify-between items-center">
+            <h3 class="font-semibold text-slate-800 text-[14px] flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-green-500"></span> Active Beverage Stock
+            </h3>
+          </header>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 text-[12px] font-semibold text-slate-500 uppercase tracking-wider bg-slate-50/30">
+                  <th class="py-3 px-6 font-medium">Bar Location</th>
+                  <th class="py-3 px-6 font-medium">Beverage</th>
+                  <th class="py-3 px-6 font-medium text-right">Quantity</th>
+                  <th class="py-3 px-6 font-medium text-right">Threshold</th>
+                  <th class="py-3 px-6 font-medium">Status</th>
+                </tr>
+              </thead>
+              <tbody id="table-stock" class="text-[13px] text-slate-700 divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden border-t-4 border-t-red-500">
+          <header class="px-6 py-4 border-b border-slate-200 bg-red-50/30 flex justify-between items-center">
+            <h3 class="font-semibold text-slate-800 text-[14px] flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-red-500"></span> Pending Refill Requests
+            </h3>
+          </header>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 text-[12px] font-semibold text-slate-500 uppercase tracking-wider bg-slate-50/30">
+                  <th class="py-3 px-6 font-medium">Bar ID</th>
+                  <th class="py-3 px-6 font-medium">Beverage</th>
+                  <th class="py-3 px-6 font-medium text-right">Requested Qty</th>
+                  <th class="py-3 px-6 font-medium text-right">Status</th>
+                </tr>
+              </thead>
+              <tbody id="table-refills" class="text-[13px] text-slate-700 divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section id="view-management" class="p-8 max-w-[800px] mx-auto w-full hidden">
+        <header class="mb-8 flex items-center gap-4">
+          <div class="w-10 h-10 bg-slate-100 text-slate-600 rounded-lg flex items-center justify-center border border-slate-200">
+            <svg class="w-7 h-7" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M28 8h24v8l-6 12v30h-16" />
+              <path d="M46 32h8v14h-8" />
+              <path d="M10 20h26v6H10z" />
+              <path d="M14 26l-6 14v18h30V40l-6-14" />
+              <path d="M18 44h10v6H18z" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-2xl font-bold text-slate-900 leading-tight">System Management</h2>
+            <p class="text-[13px] text-slate-500 mt-1">Configure locations and add inventory.</p>
+          </div>
+        </header>
+
+        <div class="grid gap-8">
+          <article class="bg-white border border-slate-200 rounded-xl shadow-sm p-6">
+            <h3 class="text-[15px] font-semibold text-slate-800 mb-4">Setup New Bar Location</h3>
+            <fieldset class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-[12px] font-medium text-slate-600 mb-1">Bar Name</label>
+                <input type="text" id="barName" placeholder="e.g. Main Stage Bar" class="input-field">
+              </div>
+              <div>
+                <label class="block text-[12px] font-medium text-slate-600 mb-1">Location</label>
+                <input type="text" id="barLocation" placeholder="e.g. VIP Tent" class="input-field">
+              </div>
+              <div class="md:col-span-2 pt-2">
+                <button onclick="createBar()" class="btn-primary w-full">Create Bar</button>
+              </div>
+            </fieldset>
+          </article>
+
+          <article class="bg-white border border-slate-200 rounded-xl shadow-sm p-6">
+            <h3 class="text-[15px] font-semibold text-slate-800 mb-4">Add Beverage Stock</h3>
+            <fieldset class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="md:col-span-2">
+                <label class="block text-[12px] font-medium text-slate-600 mb-1">Select Bar</label>
+                <select id="stockBarId" class="input-field"></select>
+              </div>
+              <div>
+                <label class="block text-[12px] font-medium text-slate-600 mb-1">Beverage Type</label>
+                <input type="text" id="beverageType" placeholder="e.g. Cola" class="input-field">
+              </div>
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-[12px] font-medium text-slate-600 mb-1">Quantity</label>
+                  <input type="number" id="stockQty" placeholder="100" class="input-field">
+                </div>
+                <div>
+                  <label class="block text-[12px] font-medium text-slate-600 mb-1">Threshold</label>
+                  <input type="number" id="stockThreshold" placeholder="20" class="input-field">
+                </div>
+              </div>
+              <div class="md:col-span-2 pt-2">
+                <button onclick="addStock()" class="btn-secondary w-full">Save Stock Inventory</button>
+              </div>
+            </fieldset>
+          </article>
+        </div>
+      </section>
+
+      <section id="view-simulator" class="p-8 max-w-[800px] mx-auto w-full hidden">
+        <header class="mb-8 flex items-center gap-4">
+          <div class="w-10 h-10 bg-brand-light text-brand-primary rounded-lg flex items-center justify-center border border-brand-primary/20">
+            <svg class="w-7 h-7" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 14l6 2 6 30h32" />
+              <circle cx="22" cy="56" r="4" />
+              <circle cx="44" cy="56" r="4" />
+              <path d="M14 24h46l-8 22H22" />
+              <path d="M20 6l6-2 2 6-6 2z M23 12l1 6c2 2 4 2 6 6" />
+              <path d="M34 6l6-2 2 6-6 2z M37 12l1 6c2 2 4 2 6 6" />
+              <path d="M24 24l2 22 M34 24l4 22 M44 24l4 22" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-2xl font-bold text-slate-900 leading-tight">Simulate Purchase</h2>
+            <p class="text-[13px] text-slate-500 mt-1">Deduct stock to test the auto-refill circuit breaker.</p>
+          </div>
+        </header>
+
+        <article class="bg-brand-lighter border border-brand-light rounded-xl shadow-sm p-6">
+          <fieldset class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-[12px] font-medium text-brand-hover mb-1">Target Bar</label>
+              <select id="purchaseBarId" onchange="updatePurchaseBeverages()" class="input-field border-brand-light focus:border-brand-primary"></select>
+            </div>
+            <div>
+              <label class="block text-[12px] font-medium text-brand-hover mb-1">Visitor ID</label>
+              <input type="text" id="visitorId" value="V-123" class="input-field border-brand-light">
+            </div>
+            <div>
+              <label class="block text-[12px] font-medium text-brand-hover mb-1">Beverage</label>
+              <select id="purchaseBeverageType" class="input-field border-brand-light">
+                <option value="">Select a bar first...</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[12px] font-medium text-brand-hover mb-1">Quantity to Buy</label>
+              <input type="number" id="purchaseQty" placeholder="1" class="input-field border-brand-light">
+            </div>
+            <div class="md:col-span-2 pt-4">
+              <button onclick="simulatePurchase()" class="btn-primary w-full">Process Purchase</button>
+            </div>
+          </fieldset>
+        </article>
+      </section>
+
+      <section id="view-bar-details" class="p-8 max-w-[1200px] mx-auto w-full hidden">
+        <header class="mb-8 flex items-center gap-4">
+          <div class="w-16 h-16 bg-brand-light text-brand-primary rounded-lg flex items-center justify-center border border-brand-primary/20 overflow-hidden p-2">
+            <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full">
+              <path d="M10 6h44" />
+              <path d="M20 6v6 M32 6v6 M44 6v6" />
+              <circle cx="20" cy="16" r="4" />
+              <circle cx="32" cy="16" r="4" />
+              <circle cx="44" cy="16" r="4" />
+              <rect x="8" y="30" width="48" height="4" rx="1" />
+              <path d="M12 34v26 M52 34v26 M12 56h40" />
+              <path d="M22 30v-8h4v4 M26 22v-4 M20 30h4" />
+              <path d="M40 30l-1-6h6l-1 6z M41 24l1-3h2l1 3" />
+              <rect x="18" y="42" width="8" height="3" rx="1" />
+              <path d="M19 45l-2 15 M25 45l2 15 M18 54h8" />
+              <rect x="28" y="42" width="8" height="3" rx="1" />
+              <path d="M29 45l-2 15 M35 45l2 15 M28 54h8" />
+              <rect x="38" y="42" width="8" height="3" rx="1" />
+              <path d="M39 45l-2 15 M45 45l2 15 M38 54h8" />
+            </svg>
+          </div>
+          <div>
+            <h2 id="bar-detail-title" class="text-2xl font-bold text-slate-900 leading-tight">Bar Details</h2>
+            <p id="bar-detail-location" class="text-[13px] text-slate-500 mt-1">Location info</p>
+          </div>
+        </header>
+
+        <article class="bg-white border border-slate-200 rounded-xl shadow-sm mb-10 overflow-hidden">
+          <header class="px-6 py-4 border-b border-slate-200 bg-slate-50/50 flex justify-between items-center">
+            <h3 class="font-semibold text-slate-800 text-[14px]">Current Stock</h3>
+          </header>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 text-[12px] font-semibold text-slate-500 uppercase tracking-wider bg-slate-50/30">
+                  <th class="py-3 px-6 font-medium">Beverage</th>
+                  <th class="py-3 px-6 font-medium text-right">Quantity</th>
+                  <th class="py-3 px-6 font-medium text-right">Threshold</th>
+                  <th class="py-3 px-6 font-medium">Status</th>
+                </tr>
+              </thead>
+              <tbody id="table-bar-stock" class="text-[13px] text-slate-700 divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+    </div>
+  </main>
+
+  <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2"></div>
+
+  <script>
+    const CONFIG = {
+      apiBaseUrl: "", 
+      appName: "BottleDrop",
+      moduleName: "Keep the drinks flowing",
+      sidebarListTitle: "Your Bars"
+    };
+
+    document.getElementById('ui-app-name').innerText = CONFIG.appName;
+    document.getElementById('ui-module-name').innerText = CONFIG.moduleName;
+    document.getElementById('sidebar-list-title').innerText = CONFIG.sidebarListTitle;
+    document.getElementById('ui-breadcrumb-parent').innerText = CONFIG.appName;
+
+    function switchTab(tabId) {
+      document.getElementById('view-dashboard').classList.add('hidden');
+      document.getElementById('view-management').classList.add('hidden');
+      document.getElementById('view-simulator').classList.add('hidden');
+      document.getElementById('view-bar-details').classList.add('hidden');
+      
+      document.getElementById('nav-dashboard').className = "w-full flex items-center gap-3 px-2 py-2 rounded-md text-[13px] font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors";
+      document.getElementById('nav-management').className = "w-full flex items-center gap-3 px-2 py-2 rounded-md text-[13px] font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors";
+      document.getElementById('nav-simulator').className = "w-full flex items-center gap-3 px-2 py-2 rounded-md text-[13px] font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors";
+      
+      document.getElementById('view-' + tabId).classList.remove('hidden');
+      document.getElementById('nav-' + tabId).className = "w-full flex items-center gap-3 px-2 py-2 rounded-md text-[13px] font-medium bg-brand-light text-brand-hover transition-colors";
+      
+      const titles = {
+        'dashboard': 'Live Dashboard',
+        'management': 'System Management',
+        'simulator': 'Purchase Simulator'
+      };
+      document.getElementById('header-title').innerText = titles[tabId];
+    }
+
+    function showNotification(message, isError = false) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `px-4 py-3 rounded-lg shadow-lg text-[13px] font-medium transition-all duration-300 flex items-center gap-2 border ${isError ? 'bg-red-50 border-red-200 text-red-800' : 'bg-slate-900 border-slate-800 text-white'}`;
+      
+      toast.innerHTML = isError 
+        ? `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg> <span>${message}</span>`
+        : `<svg class="w-4 h-4 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> <span>${message}</span>`;
+        
+      container.appendChild(toast);
+      
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(10px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    let globalBars = [];
+
+    async function refreshData() {
+      const barsRes = await fetch(CONFIG.apiBaseUrl + '/api/bars');
+      const bars = await barsRes.json();
+      globalBars = bars;
+      
+      const stockSelect = document.getElementById('stockBarId');
+      const purchaseSelect = document.getElementById('purchaseBarId');
+      const sidebarList = document.getElementById('sidebar-dynamic-list');
+      const tableStock = document.getElementById('table-stock');
+      
+      stockSelect.innerHTML = '';
+      purchaseSelect.innerHTML = '';
+      sidebarList.innerHTML = '';
+      tableStock.innerHTML = '';
+      
+      if(bars.length === 0) {
+        stockSelect.innerHTML = '<option value="">Create a bar first...</option>';
+        purchaseSelect.innerHTML = '<option value="">Create a bar first...</option>';
+        sidebarList.innerHTML = `<li class="px-2 py-1 text-[12px] text-slate-400 italic">No items active</li>`;
+        tableStock.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-[13px] text-slate-400 italic">No stock inventory available.</td></tr>`;
+      }
+      
+      bars.forEach(bar => {
+        const opt = `<option value="${bar.id}">${bar.name} (${bar.location})</option>`;
+        stockSelect.innerHTML += opt;
+        purchaseSelect.innerHTML += opt;
+        
+        sidebarList.innerHTML += `
+          <li>
+            <div onclick="showBarDetails('${bar.id}')" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 cursor-pointer hover:bg-slate-100 hover:text-brand-primary rounded-md transition-colors">
+              <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6 shrink-0 opacity-80">
+                <path d="M10 6h44" />
+                <path d="M20 6v6 M32 6v6 M44 6v6" />
+                <circle cx="20" cy="16" r="4" />
+                <circle cx="32" cy="16" r="4" />
+                <circle cx="44" cy="16" r="4" />
+                <rect x="8" y="30" width="48" height="4" rx="1" />
+                <path d="M12 34v26 M52 34v26 M12 56h40" />
+                <path d="M22 30v-8h4v4 M26 22v-4 M20 30h4" />
+                <path d="M40 30l-1-6h6l-1 6z M41 24l1-3h2l1 3" />
+                <rect x="18" y="42" width="8" height="3" rx="1" />
+                <path d="M19 45l-2 15 M25 45l2 15 M18 54h8" />
+                <rect x="28" y="42" width="8" height="3" rx="1" />
+                <path d="M29 45l-2 15 M35 45l2 15 M28 54h8" />
+                <rect x="38" y="42" width="8" height="3" rx="1" />
+                <path d="M39 45l-2 15 M45 45l2 15 M38 54h8" />
+              </svg>
+              <span class="truncate font-medium">${bar.name}</span>
+            </div>
+          </li>
+        `;
+        
+        if(bar.beverageStock && bar.beverageStock.length > 0) {
+          bar.beverageStock.forEach(s => {
+            const isDanger = s.quantity < s.refillThreshold;
+            const badge = isDanger 
+              ? `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800 border border-red-200">Low Stock</span>`
+              : `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800">Optimal</span>`;
+              
+            tableStock.innerHTML += `
+              <tr class="hover:bg-slate-50 transition-colors">
+                <td class="py-3 px-6 font-medium text-slate-900">${bar.name} <span class="text-slate-400 text-xs ml-1">${bar.location}</span></td>
+                <td class="py-3 px-6">${s.beverageTypeId}</td>
+                <td class="py-3 px-6 text-right font-medium ${isDanger ? 'text-red-600' : ''}">${s.quantity}</td>
+                <td class="py-3 px-6 text-right text-slate-400">${s.refillThreshold}</td>
+                <td class="py-3 px-6">${badge}</td>
+              </tr>
+            `;
+          });
+        }
+      });
+      
+      const reqRes = await fetch(CONFIG.apiBaseUrl + '/api/sales/refill-requests');
+      const requests = await reqRes.json();
+      const tableRefills = document.getElementById('table-refills');
+      tableRefills.innerHTML = '';
+      
+      if(requests.length === 0) {
+        tableRefills.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-[13px] text-slate-400 italic">All good. No refills pending.</td></tr>`;
+      }
+      
+      requests.forEach(req => {
+        tableRefills.innerHTML += `
+          <tr class="hover:bg-red-50/50 transition-colors">
+            <td class="py-3 px-6 font-mono text-xs text-slate-500">${req.barId}</td>
+            <td class="py-3 px-6 font-medium text-slate-900">${req.beverageTypeId}</td>
+            <td class="py-3 px-6 text-right font-semibold text-red-600">${req.requestedQuantity}</td>
+            <td class="py-3 px-6 text-right">
+              <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-orange-100 text-orange-800 border border-orange-200 shadow-sm">${req.status}</span>
+            </td>
+          </tr>
+        `;
+      });
+      
+      updatePurchaseBeverages();
+    }
+
+    function updatePurchaseBeverages() {
+      const barId = document.getElementById('purchaseBarId').value;
+      const beverageSelect = document.getElementById('purchaseBeverageType');
+      beverageSelect.innerHTML = '';
+      
+      const bar = globalBars.find(b => b.id === barId);
+      if (!bar || !bar.beverageStock || bar.beverageStock.length === 0) {
+        beverageSelect.innerHTML = '<option value="">No beverages available</option>';
+        return;
+      }
+      
+      bar.beverageStock.forEach(s => {
+        beverageSelect.innerHTML += `<option value="${s.beverageTypeId}">${s.beverageTypeId} (Avail: ${s.quantity})</option>`;
+      });
+    }
+
+    function showBarDetails(barId) {
+      document.getElementById('view-dashboard').classList.add('hidden');
+      document.getElementById('view-management').classList.add('hidden');
+      document.getElementById('view-simulator').classList.add('hidden');
+      document.getElementById('view-bar-details').classList.remove('hidden');
+      
+      const bar = globalBars.find(b => b.id === barId);
+      if (!bar) return;
+
+      document.getElementById('header-title').innerText = bar.name + ' Details';
+      document.getElementById('bar-detail-title').innerText = bar.name;
+      document.getElementById('bar-detail-location').innerText = bar.location;
+
+      const tbody = document.getElementById('table-bar-stock');
+      tbody.innerHTML = '';
+      
+      if (!bar.beverageStock || bar.beverageStock.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-[13px] text-slate-400 italic">No stock inventory available for this bar.</td></tr>`;
+        return;
+      }
+      
+      bar.beverageStock.forEach(s => {
+        const isDanger = s.quantity < s.refillThreshold;
+        const badge = isDanger 
+          ? `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800 border border-red-200">Low Stock</span>`
+          : `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800">Optimal</span>`;
+          
+        tbody.innerHTML += `
+          <tr class="hover:bg-slate-50 transition-colors">
+            <td class="py-3 px-6">${s.beverageTypeId}</td>
+            <td class="py-3 px-6 text-right font-medium ${isDanger ? 'text-red-600' : ''}">${s.quantity}</td>
+            <td class="py-3 px-6 text-right text-slate-400">${s.refillThreshold}</td>
+            <td class="py-3 px-6">${badge}</td>
+          </tr>
+        `;
+      });
+    }
+
+    async function createBar() {
+      const name = document.getElementById('barName').value;
+      const location = document.getElementById('barLocation').value;
+      if(!name || !location) return showNotification("Please fill all fields", true);
+      
+      await fetch(CONFIG.apiBaseUrl + '/api/bars', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ name, location })
+      });
+      
+      document.getElementById('barName').value = '';
+      document.getElementById('barLocation').value = '';
+      refreshData();
+      showNotification(`Bar "${name}" created successfully!`);
+    }
+
+    async function addStock() {
+      const barId = document.getElementById('stockBarId').value;
+      const beverageTypeId = document.getElementById('beverageType').value;
+      const quantity = parseInt(document.getElementById('stockQty').value);
+      const refillThreshold = parseInt(document.getElementById('stockThreshold').value);
+      
+      if(!barId || !beverageTypeId || isNaN(quantity) || isNaN(refillThreshold)) return showNotification("Please fill all fields correctly", true);
+      
+      await fetch(`${CONFIG.apiBaseUrl}/api/bars/${barId}/stock`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ beverageTypeId, quantity, refillThreshold })
+      });
+      
+      document.getElementById('beverageType').value = '';
+      document.getElementById('stockQty').value = '';
+      document.getElementById('stockThreshold').value = '';
+      refreshData();
+      showNotification(`Stock inventory updated!`);
+    }
+
+    async function simulatePurchase() {
+      const barId = document.getElementById('purchaseBarId').value;
+      const visitorId = document.getElementById('visitorId').value;
+      const beverageTypeId = document.getElementById('purchaseBeverageType').value;
+      const quantity = parseInt(document.getElementById('purchaseQty').value);
+      
+      if(!barId || !visitorId || !beverageTypeId || isNaN(quantity)) return showNotification("Please fill all fields correctly", true);
+      
+      const res = await fetch(CONFIG.apiBaseUrl + '/api/sales/purchase', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          barId, visitorId,
+          items: [{ beverageTypeId, quantity, unitPrice: 5.00 }]
+        })
+      });
+      
+      if(!res.ok) {
+        const error = await res.text();
+        showNotification("Purchase failed: " + error, true);
+      } else {
+        refreshData();
+        showNotification("Purchase simulated successfully!");
+      }
+    }
+
+    refreshData();
+  </script>
+</body>
+</html>
