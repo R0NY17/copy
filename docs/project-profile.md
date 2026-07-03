@@ -51,6 +51,14 @@ The project focuses on:
 
 ## Functionality
 
+### Event Storming Model
+
+As part of Assignment 4, the team modeled the domain process using Event Storming to capture commands, events, aggregates, and policies across the bounded contexts.
+
+![Event Storming Board](assignments/assignment-04/event-storming-board.png)
+
+---
+
 ### 4. Functional requirements
 
 | ID | Requirement | Description | Priority | Main Actors |
