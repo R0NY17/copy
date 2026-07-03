@@ -20,7 +20,7 @@
 		<module>bar-sales-service</module>
 		<module>user-access-service</module>
 		<module>warehouse-supply-service</module>
-		<module>bottle-drop-empties-service</module>
+		<module>de.fhdo.bottledrop.empties</module>
 	</modules>
 
 	<properties>
