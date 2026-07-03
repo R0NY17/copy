@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bottle Drop & Empties</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+  <style type="text/tailwindcss">
+    @theme {
+      --font-inter: 'Inter', system-ui, sans-serif;
+      --color-brand-primary: #3b82f6;
+      --color-brand-hover: #2563eb;
+      --color-brand-light: #eff6ff;
+      --color-brand-lighter: #f8fafc;
+    }
+    body { font-family: var(--font-inter); background-color: #fbfbfc; }
+    .btn-primary { background-color: var(--color-brand-primary); color: white; font-size: 13px; font-weight: 500; padding: 8px 16px; border-radius: 6px; transition: all 150ms; border: 1px solid var(--color-brand-hover); cursor: pointer; }
+    .btn-primary:hover { background-color: var(--color-brand-hover); }
+    .btn-secondary { background-color: white; color: #334155; font-size: 13px; font-weight: 500; padding: 8px 16px; border-radius: 6px; border: 1px solid #e2e8f0; transition: all 150ms; cursor: pointer; }
+    .btn-secondary:hover { background-color: var(--color-brand-lighter); color: var(--color-brand-hover); border-color: var(--color-brand-light); }
+    .input-field { border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 12px; font-size: 13px; width: 100%; outline: none; transition: border-color 150ms ease, box-shadow 150ms ease; color: #334155; background: white; }
+    .input-field:focus { border-color: var(--color-brand-primary); box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15); }
+    fieldset { border: none; padding: 0; margin: 0; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="flex h-screen overflow-hidden text-slate-800 antialiased">
+  <aside class="w-64 bg-[#f8fafc] border-r border-slate-200 flex flex-col h-full shrink-0 relative z-20">
+    <header class="py-6 flex items-center justify-center border-b border-slate-200/60">
+      <div class="flex items-center justify-center w-full px-4">
+        <div class="text-center flex flex-col items-center">
+            <img src="logo.png" alt="BottleDrop Logo" class="w-full max-h-40 object-contain">
+            <rect x="18" y="10" width="60" height="76" rx="18" fill="#eff6ff" stroke="currentColor" stroke-width="3"/>
+            <path d="M42 15h12v10c0 3.314 2.686 6 6 6h2c3.314 0 6 2.686 6 6v31c0 8.837-7.163 16-16 16h-8c-8.837 0-16-7.163-16-16V37c0-3.314 2.686-6 6-6h2c3.314 0 6-2.686 6-6V15Z" fill="white" stroke="currentColor" stroke-width="3"/>
+            <path d="M38 50c6-8 14-8 20 0" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+            <path d="M35 59c8 9 18 9 26 0" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/>
+            <path d="M36 68h24" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="48" cy="44" r="4" fill="#22c55e"/>
+          </svg>
+          <h1 class="font-bold text-[18px] leading-tight text-brand-primary">Bottle Drop & Empties</h1>
+          <p class="text-[11px] text-slate-500 font-medium uppercase tracking-wider mt-1">Return • Refund • Recycle</p>
+        </div>
+      </div>
+    </header>
+    <nav class="flex-1 overflow-y-auto py-6 px-4 space-y-8" aria-label="Sidebar Navigation">
+      <section>
+        <h2 class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-3 px-2">General</h2>
+        <ul class="space-y-1">
+          <li><button onclick="switchTab('dashboard')" id="nav-dashboard" class="w-full flex items-center gap-3 px-2 py-2 rounded-md text-[13px] font-medium bg-brand-light text-brand-hover transition-colors"><svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 7h10v10H7z"/>
+                <path d="M4 4h4M16 4h4M4 20h4M16 20h4"/>
+                <path d="M12 7v10M7 12h10"/>
+              </svg>Dashboard</button></li>
+          <li><button onclick="switchTab('management')" id="nav-management" class="w-full flex items-center gap-3 px-2 py-2 rounded-md text-[13px] font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors"><svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 21s6-5.2 6-11a6 6 0 0 0-12 0c0 5.8 6 11 6 11z"/>
+                <circle cx="12" cy="10" r="2"/>
+              </svg>Drop Points</button></li>
+          <li><button onclick="switchTab('simulator')" id="nav-simulator" class="w-full flex items-center gap-3 px-2 py-2 rounded-md text-[13px] font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors"><svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 3h6"/>
+                <path d="M10 3v4l-2 3v9a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-9l-2-3V3"/>
+                <path d="M8 13h8"/>
+                <path d="M10 16h4"/>
+              </svg>Bottle Return</button></li>
+          <li><button onclick="switchTab('transfers')" id="nav-transfers" class="w-full flex items-center gap-3 px-2 py-2 rounded-md text-[13px] font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors"><svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 6h11v10H3z"/>
+                <path d="M14 10h4l3 3v3h-7"/>
+                <circle cx="7" cy="18" r="2"/>
+                <circle cx="18" cy="18" r="2"/>
+              </svg>Transfer Requests</button></li>
+        </ul>
+      </section>
+      <section>
+        <div class="flex items-center justify-between mb-3 px-2"><h2 class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Drop Points</h2></div>
+        <ul id="sidebar-dynamic-list" class="space-y-1"></ul>
+      </section>
+    </nav>
+  </aside>
+
+  <main class="flex-1 flex flex-col min-w-0 bg-white relative">
+    <header class="h-20 flex items-center justify-between px-8 border-b border-slate-200 sticky top-0 bg-white z-10">
+      <div class="flex items-center gap-2 text-[13px] font-medium text-slate-500"><span>Bottle Drop & Empties</span><span>/</span><span class="text-slate-900 font-semibold" id="header-title">Live Dashboard</span></div>
+      <button onclick="refreshData()" class="text-xs font-medium text-brand-primary hover:text-brand-hover flex items-center gap-1 transition-colors">Sync Data</button>
+    </header>
+    <div class="flex-1 overflow-y-auto">
+      <section id="view-dashboard" class="p-8 max-w-[1200px] mx-auto w-full">
+        <header class="mb-8 flex items-center gap-4"><div class="w-10 h-10 bg-brand-light text-brand-primary rounded-lg flex items-center justify-center shadow-sm border border-brand-primary/20">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 7h10v10H7z"/>
+              <path d="M4 4h4M16 4h4M4 20h4M16 20h4"/>
+              <path d="M12 7v10M7 12h10"/>
+            </svg>
+          </div><div><h2 class="text-2xl font-bold text-slate-900 leading-tight">Bottle Return Dashboard</h2><p class="text-[13px] text-slate-500 mt-1">Monitor bottle returns, refund amounts and transfer requests.</p></div></header>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+          <article class="border border-slate-200 rounded-xl p-5 shadow-sm bg-white"><p class="text-[12px] text-slate-500 font-medium">Transactions</p><p id="metric-transactions" class="text-2xl font-bold text-slate-900 mt-1">0</p></article>
+          <article class="border border-slate-200 rounded-xl p-5 shadow-sm bg-white"><p class="text-[12px] text-slate-500 font-medium">Bottles Returned</p><p id="metric-bottles" class="text-2xl font-bold text-slate-900 mt-1">0</p></article>
+          <article class="border border-slate-200 rounded-xl p-5 shadow-sm bg-white"><p class="text-[12px] text-slate-500 font-medium">Refund Total</p><p id="metric-refund" class="text-2xl font-bold text-slate-900 mt-1">€0.00</p></article>
+          <article class="border border-slate-200 rounded-xl p-5 shadow-sm bg-white"><p class="text-[12px] text-slate-500 font-medium">Transfer Candidates</p><p id="metric-transfers" class="text-2xl font-bold text-slate-900 mt-1">0</p></article>
+        </div>
+        <article class="bg-white border border-slate-200 rounded-xl shadow-sm mb-10 overflow-hidden">
+          <header class="px-6 py-4 border-b border-slate-200 bg-slate-50/50 flex justify-between items-center"><h3 class="font-semibold text-slate-800 text-[14px] flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-green-500"></span>Bottle Return Transactions</h3></header>
+          <div class="overflow-x-auto"><table class="w-full text-left border-collapse"><thead><tr class="border-b border-slate-200 text-[12px] font-semibold text-slate-500 uppercase tracking-wider bg-slate-50/30"><th class="py-3 px-6 font-medium">Transaction ID</th><th class="py-3 px-6 font-medium">Drop Point</th><th class="py-3 px-6 font-medium">Status</th><th class="py-3 px-6 font-medium text-right">Bottles</th><th class="py-3 px-6 font-medium text-right">Refund</th></tr></thead><tbody id="table-transactions" class="text-[13px] text-slate-700 divide-y divide-slate-100"></tbody></table></div>
+        </article>
+      </section>
+
+      <section id="view-management" class="p-8 max-w-[1000px] mx-auto w-full hidden">
+        <header class="mb-8 flex items-center gap-4"><div class="w-10 h-10 bg-slate-100 text-slate-600 rounded-lg flex items-center justify-center border border-slate-200">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 21s6-5.2 6-11a6 6 0 0 0-12 0c0 5.8 6 11 6 11z"/>
+              <circle cx="12" cy="10" r="2"/>
+            </svg>
+          </div><div><h2 class="text-2xl font-bold text-slate-900 leading-tight">Drop Point Status</h2><p class="text-[13px] text-slate-500 mt-1">View all bottle drop points and their current return activity.</p></div></header>
+        <article class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden"><header class="px-6 py-4 border-b border-slate-200 bg-slate-50/50"><h3 class="font-semibold text-slate-800 text-[14px]">Active Drop Points</h3></header><div class="overflow-x-auto"><table class="w-full text-left border-collapse"><thead><tr class="border-b border-slate-200 text-[12px] font-semibold text-slate-500 uppercase tracking-wider bg-slate-50/30"><th class="py-3 px-6 font-medium">Drop Point</th><th class="py-3 px-6 font-medium">Latest Status</th><th class="py-3 px-6 font-medium text-right">Transactions</th><th class="py-3 px-6 font-medium text-right">Bottles</th><th class="py-3 px-6 font-medium text-right">Refund</th></tr></thead><tbody id="table-drop-points" class="text-[13px] text-slate-700 divide-y divide-slate-100"></tbody></table></div></article>
+      </section>
+
+      <section id="view-simulator" class="p-8 max-w-[800px] mx-auto w-full hidden">
+        <header class="mb-8 flex items-center gap-4"><div class="w-10 h-10 bg-brand-light text-brand-primary rounded-lg flex items-center justify-center border border-brand-primary/20">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 3h6"/>
+              <path d="M10 3v4l-2 3v9a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-9l-2-3V3"/>
+              <path d="M8 13h8"/>
+              <path d="M10 16h4"/>
+            </svg>
+          </div><div><h2 class="text-2xl font-bold text-slate-900 leading-tight">Bottle Return Simulator</h2><p class="text-[13px] text-slate-500 mt-1">Start a transaction and scan bottles to calculate refunds.</p></div></header>
+        <div class="grid gap-8">
+          <article class="bg-white border border-slate-200 rounded-xl shadow-sm p-6"><h3 class="text-[15px] font-semibold text-slate-800 mb-4">Start New Return Transaction</h3><fieldset class="grid grid-cols-1 md:grid-cols-2 gap-4"><div><label class="block text-[12px] font-medium text-slate-600 mb-1">Drop Point ID</label><input type="text" id="startDropPointId" value="DP-01" class="input-field"></div><div><label class="block text-[12px] font-medium text-slate-600 mb-1">Drop Point Name</label><input type="text" id="startDropPointName" value="Main Entrance Drop Point" class="input-field"></div><div><label class="block text-[12px] font-medium text-slate-600 mb-1">Address</label><input type="text" id="startAddress" value="Main Entrance" class="input-field"></div><div><label class="block text-[12px] font-medium text-slate-600 mb-1">Capacity</label><input type="number" id="startCapacity" value="100" class="input-field"></div><div><label class="block text-[12px] font-medium text-slate-600 mb-1">Latitude</label><input type="number" id="startLatitude" value="51.5136" step="0.0001" class="input-field"></div><div><label class="block text-[12px] font-medium text-slate-600 mb-1">Longitude</label><input type="number" id="startLongitude" value="7.4653" step="0.0001" class="input-field"></div><div class="md:col-span-2 pt-2"><button onclick="startTransaction()" class="btn-primary w-full">Start Transaction</button></div></fieldset></article>
+          <article class="bg-brand-lighter border border-brand-light rounded-xl shadow-sm p-6"><h3 class="text-[15px] font-semibold text-slate-800 mb-4">Scan Empty Bottle</h3><fieldset class="grid grid-cols-1 md:grid-cols-2 gap-4"><div class="md:col-span-2"><label class="block text-[12px] font-medium text-brand-hover mb-1">Transaction</label><select id="scanTransactionId" class="input-field border-brand-light focus:border-brand-primary"></select></div><div><label class="block text-[12px] font-medium text-brand-hover mb-1">Barcode</label><input type="text" id="scanBarcode" value="4001234567890" class="input-field border-brand-light"></div><div><label class="block text-[12px] font-medium text-brand-hover mb-1">Bottle Type</label><input type="text" id="scanBottleType" value="Glass Bottle 0.5L" class="input-field border-brand-light"></div><div><label class="block text-[12px] font-medium text-brand-hover mb-1">Refund Value</label><input type="number" id="scanRefundValue" value="0.25" step="0.01" class="input-field border-brand-light"></div><div class="flex items-end"><button onclick="scanBottle()" class="btn-primary w-full">Scan Bottle</button></div></fieldset></article>
+          <article class="bg-white border border-slate-200 rounded-xl shadow-sm p-6"><h3 class="text-[15px] font-semibold text-slate-800 mb-4">Complete Transaction</h3><fieldset class="grid grid-cols-1 md:grid-cols-2 gap-4"><div><label class="block text-[12px] font-medium text-slate-600 mb-1">Transaction</label><select id="completeTransactionId" class="input-field"></select></div><div class="flex items-end"><button onclick="completeTransaction()" class="btn-secondary w-full">Complete Transaction</button></div></fieldset></article>
+        </div>
+      </section>
+
+      <section id="view-transfers" class="p-8 max-w-[1000px] mx-auto w-full hidden">
+        <header class="mb-8 flex items-center gap-4"><div class="w-10 h-10 bg-slate-100 text-slate-600 rounded-lg flex items-center justify-center border border-slate-200">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 6h11v10H3z"/>
+              <path d="M14 10h4l3 3v3h-7"/>
+              <circle cx="7" cy="18" r="2"/>
+              <circle cx="18" cy="18" r="2"/>
+            </svg>
+          </div><div><h2 class="text-2xl font-bold text-slate-900 leading-tight">Transfer Requests</h2><p class="text-[13px] text-slate-500 mt-1">Request transfer of collected empties to the warehouse.</p></div></header>
+        <article class="bg-white border border-slate-200 rounded-xl shadow-sm p-6 mb-8"><h3 class="text-[15px] font-semibold text-slate-800 mb-4">Create Transfer Request</h3><fieldset class="grid grid-cols-1 md:grid-cols-2 gap-4"><div><label class="block text-[12px] font-medium text-slate-600 mb-1">Transaction</label><select id="transferTransactionId" class="input-field"></select></div><div class="flex items-end"><button onclick="requestTransfer()" class="btn-primary w-full">Request Transfer</button></div></fieldset></article>
+        <article class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden border-t-4 border-t-blue-500"><header class="px-6 py-4 border-b border-slate-200 bg-blue-50/30"><h3 class="font-semibold text-slate-800 text-[14px]">Transfer Candidates</h3></header><div class="overflow-x-auto"><table class="w-full text-left border-collapse"><thead><tr class="border-b border-slate-200 text-[12px] font-semibold text-slate-500 uppercase tracking-wider bg-slate-50/30"><th class="py-3 px-6 font-medium">Transaction</th><th class="py-3 px-6 font-medium">Drop Point</th><th class="py-3 px-6 font-medium">Status</th><th class="py-3 px-6 font-medium text-right">Bottle Count</th><th class="py-3 px-6 font-medium text-right">Refund</th></tr></thead><tbody id="table-transfers" class="text-[13px] text-slate-700 divide-y divide-slate-100"></tbody></table></div></article>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2"></div>
+
+  <script>
+    const CONFIG = { apiBaseUrl: "" };
+    let transactions = [];
+
+    function successIconSvg() {
+      return `<svg class="w-4 h-4 text-green-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`;
+    }
+    function errorIconSvg() {
+      return `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>`;
+    }
+    function locationIconSvg() {
+      return `<svg class="w-5 h-5 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6-5.2 6-11a6 6 0 0 0-12 0c0 5.8 6 11 6 11z"/><circle cx="12" cy="10" r="2"/></svg>`;
+    }
+
+    function shortId(id) { return id ? id.substring(0, 8) + "..." : "-"; }
+    function money(value) { return "€" + Number(value || 0).toFixed(2); }
+    function badge(status) { const s = status || "UNKNOWN"; if (s === "COMPLETED") return `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800">Completed</span>`; if (s === "IN_PROGRESS") return `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800">In Progress</span>`; if (s === "STARTED") return `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-700">Started</span>`; return `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800">${s}</span>`; }
+    function switchTab(tabId) { ['dashboard','management','simulator','transfers'].forEach(id => { document.getElementById('view-' + id).classList.add('hidden'); document.getElementById('nav-' + id).className = "w-full flex items-center gap-3 px-2 py-2 rounded-md text-[13px] font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors"; }); document.getElementById('view-' + tabId).classList.remove('hidden'); document.getElementById('nav-' + tabId).className = "w-full flex items-center gap-3 px-2 py-2 rounded-md text-[13px] font-medium bg-brand-light text-brand-hover transition-colors"; const titles = {dashboard:'Live Dashboard',management:'Drop Points',simulator:'Bottle Return Simulator',transfers:'Transfer Requests'}; document.getElementById('header-title').innerText = titles[tabId]; }
+    function showNotification(message, isError = false) { const container = document.getElementById('toast-container'); const toast = document.createElement('div'); toast.className = `px-4 py-3 rounded-lg shadow-lg text-[13px] font-medium transition-all duration-300 flex items-center gap-2 border ${isError ? 'bg-red-50 border-red-200 text-red-800' : 'bg-slate-900 border-slate-800 text-white'}`; toast.innerHTML = `<span class="inline-flex">${isError ? errorIconSvg() : successIconSvg()}</span><span>${message}</span>`; container.appendChild(toast); setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateY(10px)'; setTimeout(() => toast.remove(), 300); }, 3000); }
+    async function refreshData() { try { const res = await fetch(CONFIG.apiBaseUrl + '/api/bottle-drop'); if (!res.ok) throw new Error('Could not load bottle drop data'); transactions = await res.json(); renderDashboard(); renderDropPoints(); renderTransfers(); renderSelects(); renderSidebar(); } catch (err) { showNotification(err.message, true); } }
+    function renderDashboard() { const tbody = document.getElementById('table-transactions'); tbody.innerHTML = ''; const bottleTotal = transactions.reduce((sum,t)=>sum+Number(t.bottleCount||0),0); const refundTotal = transactions.reduce((sum,t)=>sum+Number(t.totalRefund||0),0); const transferCandidates = transactions.filter(t => Number(t.bottleCount || 0) > 0).length; document.getElementById('metric-transactions').innerText = transactions.length; document.getElementById('metric-bottles').innerText = bottleTotal; document.getElementById('metric-refund').innerText = money(refundTotal); document.getElementById('metric-transfers').innerText = transferCandidates; if (transactions.length === 0) { tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-[13px] text-slate-400 italic">No transactions yet.</td></tr>`; return; } transactions.forEach(t => { tbody.innerHTML += `<tr class="hover:bg-slate-50 transition-colors"><td class="py-3 px-6 font-mono text-xs text-slate-500" title="${t.transactionId}">${shortId(t.transactionId)}</td><td class="py-3 px-6 font-medium text-slate-900">${t.dropPointName}<span class="text-slate-400 text-xs ml-1">${t.dropPointId}</span></td><td class="py-3 px-6">${badge(t.status)}</td><td class="py-3 px-6 text-right font-medium">${t.bottleCount}</td><td class="py-3 px-6 text-right font-semibold text-green-700">${money(t.totalRefund)}</td></tr>`; }); }
+    function groupedDropPoints() { const map = new Map(); transactions.forEach(t => { if (!map.has(t.dropPointId)) map.set(t.dropPointId, {id:t.dropPointId,name:t.dropPointName,latestStatus:t.status,count:0,bottles:0,refund:0}); const p = map.get(t.dropPointId); p.count += 1; p.bottles += Number(t.bottleCount || 0); p.refund += Number(t.totalRefund || 0); p.latestStatus = t.status; }); return Array.from(map.values()); }
+    function renderDropPoints() { const tbody = document.getElementById('table-drop-points'); tbody.innerHTML = ''; const points = groupedDropPoints(); if (points.length === 0) { tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-[13px] text-slate-400 italic">No drop points available.</td></tr>`; return; } points.forEach(p => { tbody.innerHTML += `<tr class="hover:bg-slate-50 transition-colors"><td class="py-3 px-6 font-medium text-slate-900">${p.name}<span class="text-slate-400 text-xs ml-1">${p.id}</span></td><td class="py-3 px-6">${badge(p.latestStatus)}</td><td class="py-3 px-6 text-right">${p.count}</td><td class="py-3 px-6 text-right font-medium">${p.bottles}</td><td class="py-3 px-6 text-right font-semibold text-green-700">${money(p.refund)}</td></tr>`; }); }
+    function renderTransfers() { const tbody = document.getElementById('table-transfers'); tbody.innerHTML = ''; const candidates = transactions.filter(t => Number(t.bottleCount || 0) > 0); if (candidates.length === 0) { tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-[13px] text-slate-400 italic">No transfer candidates yet. Scan bottles first.</td></tr>`; return; } candidates.forEach(t => { tbody.innerHTML += `<tr class="hover:bg-blue-50/40 transition-colors"><td class="py-3 px-6 font-mono text-xs text-slate-500" title="${t.transactionId}">${shortId(t.transactionId)}</td><td class="py-3 px-6 font-medium text-slate-900">${t.dropPointName}</td><td class="py-3 px-6">${badge(t.status)}</td><td class="py-3 px-6 text-right font-medium">${t.bottleCount}</td><td class="py-3 px-6 text-right font-semibold text-green-700">${money(t.totalRefund)}</td></tr>`; }); }
+    function renderSidebar() { const sidebar = document.getElementById('sidebar-dynamic-list'); sidebar.innerHTML = ''; const points = groupedDropPoints(); if (points.length === 0) { sidebar.innerHTML = `<li class="px-2 py-1 text-[12px] text-slate-400 italic">No drop points active</li>`; return; } points.forEach(p => { sidebar.innerHTML += `<li><button onclick="switchTab('management')" class="w-full flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 cursor-pointer hover:bg-slate-100 hover:text-brand-primary rounded-md transition-colors">${locationIconSvg()}<span class="truncate font-medium">${p.id}</span></button></li>`; }); }
+    function renderSelects() { ['scanTransactionId','completeTransactionId','transferTransactionId'].forEach(id => { const select = document.getElementById(id); select.innerHTML = ''; if (transactions.length === 0) { select.innerHTML = `<option value="">No transactions available</option>`; return; } transactions.forEach(t => { select.innerHTML += `<option value="${t.transactionId}">${shortId(t.transactionId)} — ${t.dropPointId} — ${t.status}</option>`; }); }); }
+    async function startTransaction() { const body = { dropPointId: document.getElementById('startDropPointId').value, dropPointName: document.getElementById('startDropPointName').value, address: document.getElementById('startAddress').value, latitude: Number(document.getElementById('startLatitude').value), longitude: Number(document.getElementById('startLongitude').value), capacity: Number(document.getElementById('startCapacity').value) }; await postJson('/api/bottle-drop/start', body, 'Transaction started'); }
+    async function scanBottle() { const id = document.getElementById('scanTransactionId').value; if (!id) return showNotification('Select a transaction first', true); const body = { barcode: document.getElementById('scanBarcode').value, bottleType: document.getElementById('scanBottleType').value, refundValue: Number(document.getElementById('scanRefundValue').value) }; await postJson(`/api/bottle-drop/${id}/scan`, body, 'Bottle scanned'); }
+    async function completeTransaction() { const id = document.getElementById('completeTransactionId').value; if (!id) return showNotification('Select a transaction first', true); await postJson(`/api/bottle-drop/${id}/complete`, null, 'Transaction completed'); }
+    async function requestTransfer() { const id = document.getElementById('transferTransactionId').value; if (!id) return showNotification('Select a transaction first', true); await postJson(`/api/bottle-drop/${id}/transfer`, null, 'Transfer requested'); }
+    async function postJson(path, body, successMessage) { try { const options = { method: 'POST', headers: {'Content-Type': 'application/json'} }; if (body !== null) options.body = JSON.stringify(body); const res = await fetch(CONFIG.apiBaseUrl + path, options); if (!res.ok) { const error = await res.json().catch(() => ({})); throw new Error(error.message || error.error || 'Request failed'); } await refreshData(); showNotification(successMessage); } catch (err) { showNotification(err.message, true); } }
+    refreshData();
+  </script>
+</body>
+</html>
