@@ -1,8 +1,10 @@
 package de.fhdo.bottledrop.empties.api.controller;
 
 import de.fhdo.bottledrop.empties.application.dto.BottleDropResponse;
+import de.fhdo.bottledrop.empties.application.dto.DropPointResponse;
 import de.fhdo.bottledrop.empties.application.service.BottleDropApplicationService;
 import de.fhdo.bottledrop.empties.application.service.BottleDropMapper;
+import de.fhdo.bottledrop.empties.domain.repository.DropPointRepository;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -11,23 +13,30 @@ import java.util.List;
 @RequestMapping("/api/drop-points")
 public class DropPointController {
 
-    private final BottleDropApplicationService service;
+    private final DropPointRepository dropPointRepository;
+    private final BottleDropApplicationService bottleDropService;
 
-    public DropPointController(BottleDropApplicationService service) {
-        this.service = service;
+    public DropPointController(
+            DropPointRepository dropPointRepository,
+            BottleDropApplicationService bottleDropService
+    ) {
+        this.dropPointRepository = dropPointRepository;
+        this.bottleDropService = bottleDropService;
     }
 
     @GetMapping
-    public List<BottleDropResponse> findAllDropPoints() {
-        return service.findAll()
+    public List<DropPointResponse> findAllDropPoints() {
+        return dropPointRepository.findAll()
                 .stream()
-                .map(BottleDropMapper::toResponse)
+                .map(DropPointResponse::from)
                 .toList();
     }
 
     @GetMapping("/{dropPointId}")
-    public List<BottleDropResponse> findByDropPointId(@PathVariable String dropPointId) {
-        return service.findAll()
+    public List<BottleDropResponse> findTransactionsByDropPointId(
+            @PathVariable String dropPointId
+    ) {
+        return bottleDropService.findAll()
                 .stream()
                 .filter(transaction ->
                         transaction.getDropPoint().getDropPointId().equals(dropPointId)
