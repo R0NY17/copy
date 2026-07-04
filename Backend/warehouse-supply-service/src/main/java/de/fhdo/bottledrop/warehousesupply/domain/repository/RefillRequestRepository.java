@@ -8,5 +8,5 @@ import java.util.Optional;
 
 @Repository
 public interface RefillRequestRepository extends JpaRepository<RefillRequest, String> {
-    Optional<RefillRequest> findByWarehouseIdAndId(String warehouseId, String id);
+    Optional<RefillRequest> findByWarehouse_IdAndId(String warehouseId, String id);
 }

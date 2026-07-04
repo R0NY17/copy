@@ -8,5 +8,5 @@ import java.util.Optional;
 
 @Repository
 public interface WarehouseStockItemRepository extends JpaRepository<WarehouseStockItem, String> {
-    Optional<WarehouseStockItem> findByWarehouseIdAndBeverageTypeId(String warehouseId, String beverageTypeId);
+    Optional<WarehouseStockItem> findByWarehouse_IdAndBeverageTypeId(String warehouseId, String beverageTypeId);
 }

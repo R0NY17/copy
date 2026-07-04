@@ -38,11 +38,15 @@ public class WarehouseService {
 
     @Transactional
     public WarehouseStockItem addStock(@NonNull String warehouseId, @NonNull String beverageTypeId, int quantity) {
+        if (quantity < 0) {
+            throw new IllegalArgumentException("Quantity must be zero or greater");
+        }
+
         Warehouse warehouse = warehouseRepository.findById(warehouseId)
                 .orElseThrow(() -> new IllegalArgumentException("Warehouse not found"));
 
         WarehouseStockItem stockItem = warehouseStockItemRepository
-                .findByWarehouseIdAndBeverageTypeId(warehouseId, beverageTypeId)
+                .findByWarehouse_IdAndBeverageTypeId(warehouseId, beverageTypeId)
                 .orElseGet(() -> {
                     WarehouseStockItem item = new WarehouseStockItem(beverageTypeId, 0);
                     warehouse.addStockItem(item);
@@ -56,6 +60,10 @@ public class WarehouseService {
 
     @Transactional
     public EmptiesTransfer recordEmptiesTransfer(@NonNull String warehouseId, @NonNull String sourceBottleDropPointId, int quantity) {
+        if (quantity < 0) {
+            throw new IllegalArgumentException("Quantity must be zero or greater");
+        }
+
         Warehouse warehouse = warehouseRepository.findById(warehouseId)
                 .orElseThrow(() -> new IllegalArgumentException("Warehouse not found"));
 
@@ -69,6 +77,10 @@ public class WarehouseService {
 
     @Transactional
     public RefillRequest createRefillRequest(@NonNull String warehouseId, @NonNull String barId, @NonNull String beverageTypeId, int requestedQuantity) {
+        if (requestedQuantity <= 0) {
+            throw new IllegalArgumentException("Requested quantity must be greater than zero");
+        }
+
         Warehouse warehouse = warehouseRepository.findById(warehouseId)
                 .orElseThrow(() -> new IllegalArgumentException("Warehouse not found"));
 
@@ -83,11 +95,11 @@ public class WarehouseService {
         Warehouse warehouse = warehouseRepository.findById(warehouseId)
                 .orElseThrow(() -> new IllegalArgumentException("Warehouse not found"));
 
-        RefillRequest request = refillRequestRepository.findByWarehouseIdAndId(warehouseId, requestId)
+        RefillRequest request = refillRequestRepository.findByWarehouse_IdAndId(warehouseId, requestId)
                 .orElseThrow(() -> new IllegalArgumentException("Refill request not found"));
 
         WarehouseStockItem stockItem = warehouseStockItemRepository
-                .findByWarehouseIdAndBeverageTypeId(warehouseId, request.getBeverageTypeId())
+            .findByWarehouse_IdAndBeverageTypeId(warehouseId, request.getBeverageTypeId())
                 .orElseThrow(() -> new IllegalArgumentException("No warehouse stock for beverage type"));
 
         if (stockItem.getQuantity() < request.getRequestedQuantity()) {

@@ -212,6 +212,10 @@
       height: 16px;
     }
 
+    .error {
+      color: #b91c1c;
+    }
+
     @media (max-width: 720px) {
       .page {
         padding: 20px 14px 40px;
@@ -352,10 +356,29 @@
     let warehouses = [];
     let refillRequests = [];
 
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+    }
+
     function setNotice(message, isError = false) {
       const notice = document.getElementById('notice');
+      notice.className = isError ? 'notice error' : 'notice';
       notice.style.color = isError ? '#b91c1c' : '#0f766e';
       notice.textContent = message;
+    }
+
+    async function fetchJson(path) {
+      const response = await fetch(path);
+      if (!response.ok) {
+        throw new Error(`Request failed with status ${response.status}`);
+      }
+
+      return response.json();
     }
 
     function value(id) {
@@ -371,16 +394,21 @@
     }
 
     async function refreshAll() {
-      const [warehouseResponse, requestsResponse] = await Promise.all([
-        fetch(api),
-        fetch(`${api}/refill-requests`)
-      ]);
+      try {
+        const [warehouseData, requestData] = await Promise.all([
+          fetchJson(api),
+          fetchJson(`${api}/refill-requests`)
+        ]);
 
-      warehouses = await warehouseResponse.json();
-      refillRequests = await requestsResponse.json();
-      renderWarehouses();
-      renderRequests();
-      syncSelects();
+        warehouses = warehouseData;
+        refillRequests = requestData;
+        renderWarehouses();
+        renderRequests();
+        syncSelects();
+        setNotice('Warehouse data loaded.');
+      } catch (error) {
+        setNotice(error.message || 'Failed to load warehouse data.', true);
+      }
     }
 
     function syncSelects() {
@@ -389,7 +417,7 @@
         const select = document.getElementById(selectId);
         const currentValue = select.value;
         select.innerHTML = warehouses.length
-          ? warehouses.map((warehouse) => `<option value="${warehouse.id}">${warehouse.name} (${warehouse.location})</option>`).join('')
+          ? warehouses.map((warehouse) => `<option value="${escapeHtml(warehouse.id)}">${escapeHtml(warehouse.name)} (${escapeHtml(warehouse.location)})</option>`).join('')
           : '<option value="">No warehouses yet</option>';
         if (currentValue) {
           select.value = currentValue;
@@ -399,7 +427,7 @@
       const processRequest = document.getElementById('processRequest');
       const currentRequestValue = processRequest.value;
       processRequest.innerHTML = refillRequests.length
-        ? refillRequests.map((request) => `<option value="${request.id}">${request.barId} / ${request.beverageTypeId} / ${request.status}</option>`).join('')
+        ? refillRequests.map((request) => `<option value="${escapeHtml(request.id)}">${escapeHtml(request.barId)} / ${escapeHtml(request.beverageTypeId)} / ${escapeHtml(request.status)}</option>`).join('')
         : '<option value="">No requests yet</option>';
       if (currentRequestValue) {
         processRequest.value = currentRequestValue;
@@ -416,8 +444,8 @@
       container.innerHTML = warehouses.map((warehouse) => {
         const stockRows = (warehouse.stockItems || []).map((item) => `
           <tr>
-            <td>${item.beverageTypeId}</td>
-            <td>${item.quantity}</td>
+            <td>${escapeHtml(item.beverageTypeId)}</td>
+            <td>${escapeHtml(item.quantity)}</td>
           </tr>
         `).join('');
 
@@ -427,12 +455,12 @@
 
         return `
           <li class="card">
-            <h3>${warehouse.name}</h3>
+            <h3>${escapeHtml(warehouse.name)}</h3>
             <section class="meta">
-              <span>ID: ${warehouse.id}</span>
-              <span>Location: ${warehouse.location}</span>
-              <span>Empty bottle stock: ${warehouse.emptyBottleStock}</span>
-              <span>Refill requests: ${requestCount} | Dispatches: ${dispatchCount} | Empties transfers: ${emptiesCount}</span>
+              <span>ID: ${escapeHtml(warehouse.id)}</span>
+              <span>Location: ${escapeHtml(warehouse.location)}</span>
+              <span>Empty bottle stock: ${escapeHtml(warehouse.emptyBottleStock)}</span>
+              <span>Refill requests: ${escapeHtml(requestCount)} | Dispatches: ${escapeHtml(dispatchCount)} | Empties transfers: ${escapeHtml(emptiesCount)}</span>
             </section>
             <table>
               <thead>
@@ -457,12 +485,12 @@
 
       container.innerHTML = refillRequests.map((request) => `
         <li class="card">
-          <h3>${request.barId} - ${request.beverageTypeId}</h3>
+          <h3>${escapeHtml(request.barId)} - ${escapeHtml(request.beverageTypeId)}</h3>
           <section class="meta">
-            <span>ID: ${request.id}</span>
-            <span>Requested: ${request.requestedQuantity}</span>
-            <span>Fulfilled: ${request.fulfilledQuantity}</span>
-            <span>Status: ${request.status}</span>
+            <span>ID: ${escapeHtml(request.id)}</span>
+            <span>Requested: ${escapeHtml(request.requestedQuantity)}</span>
+            <span>Fulfilled: ${escapeHtml(request.fulfilledQuantity)}</span>
+            <span>Status: ${escapeHtml(request.status)}</span>
           </section>
         </li>
       `).join('');
@@ -474,11 +502,16 @@
         location: value('warehouseLocation')
       };
 
-      await fetch(api, {
+      const response = await fetch(api, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
+
+      if (!response.ok) {
+        setNotice(`Failed to create warehouse (${response.status}).`, true);
+        return;
+      }
 
       setNotice('Warehouse created.');
       await refreshAll();
@@ -491,7 +524,7 @@
         return;
       }
 
-      await fetch(`${api}/${warehouseId}/stock`, {
+      const response = await fetch(`${api}/${warehouseId}/stock`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -499,6 +532,11 @@
           quantity: numberValue('stockQuantity')
         })
       });
+
+      if (!response.ok) {
+        setNotice(`Failed to add stock (${response.status}).`, true);
+        return;
+      }
 
       setNotice('Stock updated.');
       await refreshAll();
@@ -511,7 +549,7 @@
         return;
       }
 
-      await fetch(`${api}/${warehouseId}/empties`, {
+      const response = await fetch(`${api}/${warehouseId}/empties`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -519,6 +557,11 @@
           quantity: numberValue('emptiesQuantity')
         })
       });
+
+      if (!response.ok) {
+        setNotice(`Failed to receive empties (${response.status}).`, true);
+        return;
+      }
 
       setNotice('Empties received.');
       await refreshAll();
@@ -531,7 +574,7 @@
         return;
       }
 
-      await fetch(`${api}/${warehouseId}/refill-requests`, {
+      const response = await fetch(`${api}/${warehouseId}/refill-requests`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -540,6 +583,11 @@
           requestedQuantity: numberValue('requestQuantity')
         })
       });
+
+      if (!response.ok) {
+        setNotice(`Failed to create refill request (${response.status}).`, true);
+        return;
+      }
 
       setNotice('Refill request created.');
       await refreshAll();
@@ -553,9 +601,14 @@
         return;
       }
 
-      await fetch(`${api}/${warehouseId}/refill-requests/${requestId}/process`, {
+      const response = await fetch(`${api}/${warehouseId}/refill-requests/${requestId}/process`, {
         method: 'POST'
       });
+
+      if (!response.ok) {
+        setNotice(`Failed to process refill request (${response.status}).`, true);
+        return;
+      }
 
       setNotice('Refill request processed.');
       await refreshAll();
