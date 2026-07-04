@@ -3,7 +3,7 @@ package de.fhdo.bottledrop.useraccess.application.service;
 import de.fhdo.bottledrop.useraccess.domain.model.Role;
 import de.fhdo.bottledrop.useraccess.domain.repository.UserRepository;
 import de.fhdo.bottledrop.useraccess.domain.service.AccessRuleSpec;
-import de.fhdo.bottledrop.useraccess.domain.valueobject.AccessDecision;
+import de.fhdo.bottledrop.useraccess.domain.model.valueobject.AccessDecision;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

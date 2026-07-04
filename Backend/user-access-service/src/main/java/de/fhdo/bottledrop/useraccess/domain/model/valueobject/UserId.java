@@ -1,4 +1,4 @@
-package de.fhdo.bottledrop.useraccess.domain.valueobject;
+package de.fhdo.bottledrop.useraccess.domain.model.valueobject;
 
 import java.util.Objects;
 import java.util.UUID;

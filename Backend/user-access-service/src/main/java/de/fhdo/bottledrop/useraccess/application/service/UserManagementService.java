@@ -4,7 +4,7 @@ import de.fhdo.bottledrop.useraccess.domain.model.AccountStatus;
 import de.fhdo.bottledrop.useraccess.domain.model.Role;
 import de.fhdo.bottledrop.useraccess.domain.model.User;
 import de.fhdo.bottledrop.useraccess.domain.repository.UserRepository;
-import de.fhdo.bottledrop.useraccess.domain.valueobject.UserAccessView;
+import de.fhdo.bottledrop.useraccess.domain.model.valueobject.UserAccessView;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

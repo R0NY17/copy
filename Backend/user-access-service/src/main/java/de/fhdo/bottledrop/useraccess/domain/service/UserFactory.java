@@ -2,9 +2,9 @@ package de.fhdo.bottledrop.useraccess.domain.service;
 
 import de.fhdo.bottledrop.useraccess.domain.model.Role;
 import de.fhdo.bottledrop.useraccess.domain.model.User;
-import de.fhdo.bottledrop.useraccess.domain.valueobject.Credential;
-import de.fhdo.bottledrop.useraccess.domain.valueobject.Email;
-import de.fhdo.bottledrop.useraccess.domain.valueobject.UserId;
+import de.fhdo.bottledrop.useraccess.domain.model.valueobject.Credential;
+import de.fhdo.bottledrop.useraccess.domain.model.valueobject.Email;
+import de.fhdo.bottledrop.useraccess.domain.model.valueobject.UserId;
 
 public class UserFactory {
 

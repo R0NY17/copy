@@ -1,8 +1,8 @@
 package de.fhdo.bottledrop.useraccess.domain.model;
 
-import de.fhdo.bottledrop.useraccess.domain.valueobject.Credential;
-import de.fhdo.bottledrop.useraccess.domain.valueobject.Email;
-import de.fhdo.bottledrop.useraccess.domain.valueobject.UserId;
+import de.fhdo.bottledrop.useraccess.domain.model.valueobject.Credential;
+import de.fhdo.bottledrop.useraccess.domain.model.valueobject.Email;
+import de.fhdo.bottledrop.useraccess.domain.model.valueobject.UserId;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
