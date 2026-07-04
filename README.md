@@ -86,7 +86,7 @@ The following diagram shows the relationships between the bounded contexts.
 
 ## Architecture Direction
 
-The system will later be implemented as a microservice architecture. Each bounded context will become one independent Spring Boot service.
+The system will be implemented as a microservice architecture. Each bounded context will become one independent Spring Boot service.
 
 Planned services:
 

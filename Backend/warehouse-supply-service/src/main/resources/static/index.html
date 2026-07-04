@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BottleDrop Warehouse</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --panel: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --accent: #2563eb;
+      --accent-strong: #0f766e;
+      --border: #e5e7eb;
+      --shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .page {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 32px 20px 48px;
+    }
+
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+      padding-bottom: 18px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      margin: 0;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: #fff;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    h1 {
+      margin: 10px 0 0;
+      font-size: clamp(30px, 5vw, 44px);
+      letter-spacing: -0.04em;
+    }
+
+    .hero p,
+    .panel p {
+      margin: 8px 0 0;
+      color: var(--muted);
+    }
+
+    .button,
+    button {
+      font: inherit;
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .button.secondary {
+      background: #fff;
+      color: #334155;
+      border: 1px solid var(--border);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .stacked {
+      display: grid;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel header {
+      padding: 16px 18px 0;
+    }
+
+    .panel h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .panel-body {
+      padding: 16px 18px 18px;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      font-size: 13px;
+      color: #374151;
+      font-weight: 600;
+    }
+
+    input,
+    select,
+    button {
+      font: inherit;
+    }
+
+    input,
+    select {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 12px;
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      background: #fafafa;
+    }
+
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+    }
+
+    .meta {
+      display: grid;
+      gap: 4px;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 8px 0;
+      border-bottom: 1px solid #e5e7eb;
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .notice {
+      margin-top: 16px;
+      min-height: 22px;
+      color: var(--accent-strong);
+      font-weight: 700;
+    }
+
+    .spacer {
+      height: 16px;
+    }
+
+    @media (max-width: 720px) {
+      .page {
+        padding: 20px 14px 40px;
+      }
+
+      .hero {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <section>
+        <p class="eyebrow">Warehouse & Supply Context</p>
+        <h1>BottleDrop Warehouse</h1>
+        <p>Manage central warehouse stock, receive empties, and process refill requests from bars.</p>
+      </section>
+      <button type="button" class="button secondary" onclick="refreshAll()">Refresh Data</button>
+    </header>
+
+    <section class="grid" aria-label="Warehouse actions">
+      <article class="panel">
+        <header>
+          <h2>Create Warehouse</h2>
+          <p>Set up a central warehouse for the event.</p>
+        </header>
+        <form class="panel-body form-grid" onsubmit="return false;">
+          <label for="warehouseName">Name
+            <input id="warehouseName" placeholder="Central Warehouse">
+          </label>
+          <label for="warehouseLocation">Location
+            <input id="warehouseLocation" placeholder="Main logistics area">
+          </label>
+          <button type="button" onclick="createWarehouse()">Create Warehouse</button>
+        </form>
+      </article>
+
+      <article class="panel">
+        <header>
+          <h2>Add Stock</h2>
+          <p>Increase beverage stock for a specific warehouse and beverage type.</p>
+        </header>
+        <form class="panel-body form-grid" onsubmit="return false;">
+          <label for="stockWarehouse">Warehouse
+            <select id="stockWarehouse"></select>
+          </label>
+          <label for="stockBeverageType">Beverage Type
+            <input id="stockBeverageType" placeholder="beer">
+          </label>
+          <label for="stockQuantity">Quantity
+            <input id="stockQuantity" type="number" min="0" value="0">
+          </label>
+          <button type="button" onclick="addStock()">Add Stock</button>
+        </form>
+      </article>
+
+      <article class="panel">
+        <header>
+          <h2>Receive Empties</h2>
+          <p>Register returned empty bottles from a bottle drop point.</p>
+        </header>
+        <form class="panel-body form-grid" onsubmit="return false;">
+          <label for="emptiesWarehouse">Warehouse
+            <select id="emptiesWarehouse"></select>
+          </label>
+          <label for="emptiesSource">Source Bottle Drop Point
+            <input id="emptiesSource" placeholder="drop-point-1">
+          </label>
+          <label for="emptiesQuantity">Quantity
+            <input id="emptiesQuantity" type="number" min="0" value="0">
+          </label>
+          <button type="button" onclick="receiveEmpties()">Receive Empties</button>
+        </form>
+      </article>
+
+      <article class="panel">
+        <header>
+          <h2>Create Refill Request</h2>
+          <p>Create a request that can later be approved or rejected.</p>
+        </header>
+        <form class="panel-body form-grid" onsubmit="return false;">
+          <label for="requestWarehouse">Warehouse
+            <select id="requestWarehouse"></select>
+          </label>
+          <label for="requestBarId">Bar ID
+            <input id="requestBarId" placeholder="bar-12">
+          </label>
+          <label for="requestBeverageType">Beverage Type
+            <input id="requestBeverageType" placeholder="beer">
+          </label>
+          <label for="requestQuantity">Requested Quantity
+            <input id="requestQuantity" type="number" min="0" value="0">
+          </label>
+          <button type="button" onclick="createRefillRequest()">Create Request</button>
+        </form>
+      </article>
+    </section>
+
+    <section class="stacked">
+      <article class="panel">
+        <header>
+          <h2>Warehouses</h2>
+          <p>Overview of warehouse stock, empties, and related entries.</p>
+        </header>
+        <section class="panel-body">
+          <ul id="warehouses" class="list"></ul>
+        </section>
+      </article>
+
+      <article class="panel">
+        <header>
+          <h2>Refill Requests</h2>
+          <p>Pending and processed requests from bars.</p>
+        </header>
+        <section class="panel-body">
+          <form class="form-grid" onsubmit="return false;">
+            <label for="processWarehouse">Warehouse
+              <select id="processWarehouse"></select>
+            </label>
+            <label for="processRequest">Request
+              <select id="processRequest"></select>
+            </label>
+            <button type="button" onclick="processRefillRequest()">Process Selected Request</button>
+          </form>
+          <p class="spacer"></p>
+          <ul id="requests" class="list"></ul>
+        </section>
+      </article>
+    </section>
+
+    <p id="notice" class="notice" aria-live="polite"></p>
+  </main>
+
+  <script>
+    const api = '/api/warehouses';
+    let warehouses = [];
+    let refillRequests = [];
+
+    function setNotice(message, isError = false) {
+      const notice = document.getElementById('notice');
+      notice.style.color = isError ? '#b91c1c' : '#0f766e';
+      notice.textContent = message;
+    }
+
+    function value(id) {
+      return document.getElementById(id).value.trim();
+    }
+
+    function numberValue(id) {
+      return Number(document.getElementById(id).value || 0);
+    }
+
+    function selectedWarehouseId(selectId) {
+      return document.getElementById(selectId).value;
+    }
+
+    async function refreshAll() {
+      const [warehouseResponse, requestsResponse] = await Promise.all([
+        fetch(api),
+        fetch(`${api}/refill-requests`)
+      ]);
+
+      warehouses = await warehouseResponse.json();
+      refillRequests = await requestsResponse.json();
+      renderWarehouses();
+      renderRequests();
+      syncSelects();
+    }
+
+    function syncSelects() {
+      const selects = ['stockWarehouse', 'emptiesWarehouse', 'requestWarehouse', 'processWarehouse'];
+      for (const selectId of selects) {
+        const select = document.getElementById(selectId);
+        const currentValue = select.value;
+        select.innerHTML = warehouses.length
+          ? warehouses.map((warehouse) => `<option value="${warehouse.id}">${warehouse.name} (${warehouse.location})</option>`).join('')
+          : '<option value="">No warehouses yet</option>';
+        if (currentValue) {
+          select.value = currentValue;
+        }
+      }
+
+      const processRequest = document.getElementById('processRequest');
+      const currentRequestValue = processRequest.value;
+      processRequest.innerHTML = refillRequests.length
+        ? refillRequests.map((request) => `<option value="${request.id}">${request.barId} / ${request.beverageTypeId} / ${request.status}</option>`).join('')
+        : '<option value="">No requests yet</option>';
+      if (currentRequestValue) {
+        processRequest.value = currentRequestValue;
+      }
+    }
+
+    function renderWarehouses() {
+      const container = document.getElementById('warehouses');
+      if (!warehouses.length) {
+        container.innerHTML = '<li class="card">No warehouses created yet.</li>';
+        return;
+      }
+
+      container.innerHTML = warehouses.map((warehouse) => {
+        const stockRows = (warehouse.stockItems || []).map((item) => `
+          <tr>
+            <td>${item.beverageTypeId}</td>
+            <td>${item.quantity}</td>
+          </tr>
+        `).join('');
+
+        const requestCount = (warehouse.refillRequests || []).length;
+        const dispatchCount = (warehouse.supplyDispatches || []).length;
+        const emptiesCount = (warehouse.emptiesTransfers || []).length;
+
+        return `
+          <li class="card">
+            <h3>${warehouse.name}</h3>
+            <section class="meta">
+              <span>ID: ${warehouse.id}</span>
+              <span>Location: ${warehouse.location}</span>
+              <span>Empty bottle stock: ${warehouse.emptyBottleStock}</span>
+              <span>Refill requests: ${requestCount} | Dispatches: ${dispatchCount} | Empties transfers: ${emptiesCount}</span>
+            </section>
+            <table>
+              <thead>
+                <tr>
+                  <th>Beverage Type</th>
+                  <th>Quantity</th>
+                </tr>
+              </thead>
+              <tbody>${stockRows || '<tr><td colspan="2">No stock items yet.</td></tr>'}</tbody>
+            </table>
+          </li>
+        `;
+      }).join('');
+    }
+
+    function renderRequests() {
+      const container = document.getElementById('requests');
+      if (!refillRequests.length) {
+        container.innerHTML = '<li class="card">No refill requests yet.</li>';
+        return;
+      }
+
+      container.innerHTML = refillRequests.map((request) => `
+        <li class="card">
+          <h3>${request.barId} - ${request.beverageTypeId}</h3>
+          <section class="meta">
+            <span>ID: ${request.id}</span>
+            <span>Requested: ${request.requestedQuantity}</span>
+            <span>Fulfilled: ${request.fulfilledQuantity}</span>
+            <span>Status: ${request.status}</span>
+          </section>
+        </li>
+      `).join('');
+    }
+
+    async function createWarehouse() {
+      const payload = {
+        name: value('warehouseName'),
+        location: value('warehouseLocation')
+      };
+
+      await fetch(api, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      setNotice('Warehouse created.');
+      await refreshAll();
+    }
+
+    async function addStock() {
+      const warehouseId = selectedWarehouseId('stockWarehouse');
+      if (!warehouseId) {
+        setNotice('Create a warehouse first.', true);
+        return;
+      }
+
+      await fetch(`${api}/${warehouseId}/stock`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          beverageTypeId: value('stockBeverageType'),
+          quantity: numberValue('stockQuantity')
+        })
+      });
+
+      setNotice('Stock updated.');
+      await refreshAll();
+    }
+
+    async function receiveEmpties() {
+      const warehouseId = selectedWarehouseId('emptiesWarehouse');
+      if (!warehouseId) {
+        setNotice('Create a warehouse first.', true);
+        return;
+      }
+
+      await fetch(`${api}/${warehouseId}/empties`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sourceBottleDropPointId: value('emptiesSource'),
+          quantity: numberValue('emptiesQuantity')
+        })
+      });
+
+      setNotice('Empties received.');
+      await refreshAll();
+    }
+
+    async function createRefillRequest() {
+      const warehouseId = selectedWarehouseId('requestWarehouse');
+      if (!warehouseId) {
+        setNotice('Create a warehouse first.', true);
+        return;
+      }
+
+      await fetch(`${api}/${warehouseId}/refill-requests`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          barId: value('requestBarId'),
+          beverageTypeId: value('requestBeverageType'),
+          requestedQuantity: numberValue('requestQuantity')
+        })
+      });
+
+      setNotice('Refill request created.');
+      await refreshAll();
+    }
+
+    async function processRefillRequest() {
+      const warehouseId = selectedWarehouseId('processWarehouse');
+      const requestId = document.getElementById('processRequest').value;
+      if (!warehouseId || !requestId) {
+        setNotice('Pick a warehouse and refill request first.', true);
+        return;
+      }
+
+      await fetch(`${api}/${warehouseId}/refill-requests/${requestId}/process`, {
+        method: 'POST'
+      });
+
+      setNotice('Refill request processed.');
+      await refreshAll();
+    }
+
+    refreshAll().catch(() => setNotice('Failed to load warehouse data.', true));
+  </script>
+</body>
+</html>
