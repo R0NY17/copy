@@ -1,5 +1,4 @@
-package de.fhdo.bottledrop.useraccess.domain.valueobject;
-
+package de.fhdo.bottledrop.useraccess.domain.model.valueobject;
 public record Credential(String passwordHash) {
 
     public Credential {

@@ -1,5 +1,4 @@
-package de.fhdo.bottledrop.useraccess.domain.valueobject;
-
+package de.fhdo.bottledrop.useraccess.domain.model.valueobject;
 import java.util.regex.Pattern;
 
 public record Email(String value) {
