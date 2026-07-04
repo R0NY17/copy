@@ -9,9 +9,9 @@
 		<relativePath/>
 	</parent>
 	<groupId>de.fhdo</groupId>
-	<artifactId>bottle-drop-empties-service</artifactId>
+	<artifactId>de.fhdo.bottledrop.empties</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>bottle-drop-empties-service</name>
+	<name>de.fhdo.bottledrop.empties</name>
 
 	<properties>
 		<java.version>21</java.version>
@@ -30,6 +30,15 @@
 			<groupId>com.h2database</groupId>
 			<artifactId>h2</artifactId>
 			<scope>runtime</scope>
+		</dependency>
+		<dependency>
+    		<groupId>org.springframework.boot</groupId>
+    		<artifactId>spring-boot-starter-validation</artifactId>
+		</dependency>
+		<dependency>
+    		<groupId>org.springframework.boot</groupId>
+    		<artifactId>spring-boot-starter-test</artifactId>
+    		<scope>test</scope>
 		</dependency>
 	</dependencies>
 

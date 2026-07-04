@@ -1,4 +1,4 @@
-package de.fhdo.bottledrop.empties;
+package de.fhdo.bottledrop;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
