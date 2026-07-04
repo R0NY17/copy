@@ -16,8 +16,8 @@
       --color-brand-lighter: #f8fafc;
       --bg: #fbfbfc;
       --panel: #ffffff;
-      --text: #1e293b;
-      --muted: #64748b;
+      --text: #334155;
+      --muted: #475569;
       --border: #e2e8f0;
       --shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
     }
@@ -41,10 +41,31 @@
       display: flex;
       justify-content: space-between;
       gap: 16px;
-      align-items: flex-start;
+      align-items: center;
       padding-bottom: 20px;
       margin-bottom: 28px;
       border-bottom: 1px solid var(--border);
+    }
+
+    .hero-brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      text-align: center;
+    }
+
+    .hero-logo {
+      width: 100%;
+      max-width: 160px;
+      max-height: 160px;
+      object-fit: contain;
+      flex: 0 0 auto;
+    }
+
+    .hero-copy {
+      min-width: 0;
     }
 
     .eyebrow {
@@ -132,6 +153,7 @@
     .panel h2 {
       margin: 0;
       font-size: 18px;
+      color: #1e293b;
     }
 
     .panel-body {
@@ -252,10 +274,13 @@
 <body>
   <main class="page">
     <header class="hero">
-      <section>
-        <p class="eyebrow">Warehouse & Supply Context</p>
-        <h1>BottleDrop Warehouse</h1>
-        <p>Manage central warehouse stock, receive empties, and process refill requests from bars.</p>
+      <section class="hero-brand">
+        <img src="logo.png" alt="BottleDrop Logo" class="hero-logo">
+        <div class="hero-copy">
+          <p class="eyebrow">Warehouse & Supply Context</p>
+          <h1>BottleDrop Warehouse</h1>
+          <p>Manage central warehouse stock, receive empties, and process refill requests from bars.</p>
+        </div>
       </section>
       <button type="button" class="button secondary" onclick="refreshAll()">Refresh Data</button>
     </header>
