@@ -2,7 +2,7 @@ package de.fhdo.bottledrop.useraccess.api.dto;
 
 import de.fhdo.bottledrop.useraccess.domain.model.AccountStatus;
 import de.fhdo.bottledrop.useraccess.domain.model.Role;
-import de.fhdo.bottledrop.useraccess.domain.valueobject.AuthenticationResult;
+import de.fhdo.bottledrop.useraccess.domain.model.valueobject.AuthenticationResult;
 
 public record AuthenticationResponse(
         boolean authenticated,

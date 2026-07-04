@@ -3,8 +3,8 @@ package de.fhdo.bottledrop.useraccess.application.service;
 import de.fhdo.bottledrop.useraccess.domain.model.AccountStatus;
 import de.fhdo.bottledrop.useraccess.domain.model.User;
 import de.fhdo.bottledrop.useraccess.domain.repository.UserRepository;
-import de.fhdo.bottledrop.useraccess.domain.valueobject.AuthenticationResult;
-import de.fhdo.bottledrop.useraccess.domain.valueobject.Email;
+import de.fhdo.bottledrop.useraccess.domain.model.valueobject.AuthenticationResult;
+import de.fhdo.bottledrop.useraccess.domain.model.valueobject.Email;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

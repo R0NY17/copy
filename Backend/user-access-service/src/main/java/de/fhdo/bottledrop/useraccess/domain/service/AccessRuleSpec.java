@@ -3,7 +3,7 @@ package de.fhdo.bottledrop.useraccess.domain.service;
 import de.fhdo.bottledrop.useraccess.domain.model.AccountStatus;
 import de.fhdo.bottledrop.useraccess.domain.model.Role;
 import de.fhdo.bottledrop.useraccess.domain.model.User;
-import de.fhdo.bottledrop.useraccess.domain.valueobject.AccessDecision;
+import de.fhdo.bottledrop.useraccess.domain.model.valueobject.AccessDecision;
 
 public class AccessRuleSpec {
 
