@@ -4,31 +4,37 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BottleDrop Warehouse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #f8fafc;
+      --font-inter: 'Inter', system-ui, sans-serif;
+      --color-brand-primary: #3b82f6;
+      --color-brand-hover: #2563eb;
+      --color-brand-light: #eff6ff;
+      --color-brand-lighter: #f8fafc;
+      --bg: #fbfbfc;
       --panel: #ffffff;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --accent: #2563eb;
-      --accent-strong: #0f766e;
-      --border: #e5e7eb;
-      --shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
     }
 
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      font-family: Arial, Helvetica, sans-serif;
+      font-family: var(--font-inter);
       background: var(--bg);
       color: var(--text);
     }
 
     .page {
-      max-width: 1120px;
+      max-width: 1200px;
       margin: 0 auto;
-      padding: 32px 20px 48px;
+      padding: 32px 24px 48px;
     }
 
     .hero {
@@ -36,8 +42,8 @@
       justify-content: space-between;
       gap: 16px;
       align-items: flex-start;
-      padding-bottom: 18px;
-      margin-bottom: 24px;
+      padding-bottom: 20px;
+      margin-bottom: 28px;
       border-bottom: 1px solid var(--border);
     }
 
@@ -57,7 +63,7 @@
 
     h1 {
       margin: 10px 0 0;
-      font-size: clamp(30px, 5vw, 44px);
+      font-size: clamp(32px, 5vw, 44px);
       letter-spacing: -0.04em;
     }
 
@@ -71,42 +77,56 @@
     button {
       font: inherit;
       border: 0;
-      border-radius: 10px;
-      padding: 10px 14px;
-      background: var(--accent);
+      border-radius: 6px;
+      padding: 8px 16px;
+      background: var(--color-brand-primary);
       color: #fff;
-      font-weight: 700;
+      font-size: 13px;
+      font-weight: 500;
       cursor: pointer;
+      border: 1px solid var(--color-brand-hover);
+      transition: all 150ms;
     }
 
     .button.secondary {
       background: #fff;
       color: #334155;
-      border: 1px solid var(--border);
+      border: 1px solid #e2e8f0;
+    }
+
+    .button:hover,
+    button:hover {
+      background: var(--color-brand-hover);
+    }
+
+    .button.secondary:hover {
+      background: var(--color-brand-lighter);
+      color: var(--color-brand-hover);
+      border-color: var(--color-brand-light);
     }
 
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 16px;
+      gap: 18px;
     }
 
     .stacked {
       display: grid;
-      gap: 16px;
-      margin-top: 16px;
+      gap: 18px;
+      margin-top: 18px;
     }
 
     .panel {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 12px;
       box-shadow: var(--shadow);
       overflow: hidden;
     }
 
     .panel header {
-      padding: 16px 18px 0;
+      padding: 18px 20px 0;
     }
 
     .panel h2 {
@@ -115,20 +135,20 @@
     }
 
     .panel-body {
-      padding: 16px 18px 18px;
+      padding: 18px 20px 20px;
     }
 
     .form-grid {
       display: grid;
-      gap: 12px;
+      gap: 14px;
     }
 
     label {
       display: grid;
-      gap: 6px;
+      gap: 5px;
       font-size: 13px;
       color: #374151;
-      font-weight: 600;
+      font-weight: 500;
     }
 
     input,
@@ -141,17 +161,19 @@
     select {
       width: 100%;
       border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      padding: 10px 12px;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 13px;
       background: #fff;
-      color: var(--text);
+      color: #334155;
       outline: none;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
     }
 
     input:focus,
     select:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+      border-color: var(--color-brand-primary);
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15);
     }
 
     .list {
@@ -164,9 +186,9 @@
 
     .card {
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 12px;
       padding: 14px;
-      background: #fafafa;
+      background: #fff;
     }
 
     .card h3 {
@@ -192,7 +214,7 @@
     td {
       text-align: left;
       padding: 8px 0;
-      border-bottom: 1px solid #e5e7eb;
+      border-bottom: 1px solid #e2e8f0;
       vertical-align: top;
     }
 
@@ -204,7 +226,7 @@
     .notice {
       margin-top: 16px;
       min-height: 22px;
-      color: var(--accent-strong);
+      color: var(--color-brand-hover);
       font-weight: 700;
     }
 
@@ -460,6 +482,7 @@
               <span>ID: ${escapeHtml(warehouse.id)}</span>
               <span>Location: ${escapeHtml(warehouse.location)}</span>
               <span>Empty bottle stock: ${escapeHtml(warehouse.emptyBottleStock)}</span>
+              <span>Empty bottle capacity: ${escapeHtml(warehouse.emptyBottleCapacity)}</span>
               <span>Refill requests: ${escapeHtml(requestCount)} | Dispatches: ${escapeHtml(dispatchCount)} | Empties transfers: ${escapeHtml(emptiesCount)}</span>
             </section>
             <table>
