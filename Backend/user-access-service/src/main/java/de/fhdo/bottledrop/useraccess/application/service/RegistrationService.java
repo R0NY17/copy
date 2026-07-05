@@ -20,14 +20,20 @@ public class RegistrationService {
     }
 
     @Transactional
-    public UserAccessView registerUser(String fullName, String email, String rawPassword, Role role) {
+    public UserAccessView registerUser(String fullName, String email, String rawPassword) {
         String normalizedEmail = Email.of(email).value();
 
         if (userRepository.existsByEmail(normalizedEmail)) {
             throw new IllegalArgumentException("A user with this email already exists.");
         }
 
-        User user = userFactory.createUser(fullName, normalizedEmail, rawPassword, role);
+        User user = userFactory.createUser(
+                fullName,
+                normalizedEmail,
+                rawPassword,
+                Role.VISITOR
+        );
+
         User savedUser = userRepository.save(user);
 
         return UserAccessView.from(savedUser);
