@@ -10,6 +10,7 @@ import de.fhdo.bottledrop.empties.domain.repository.BottleDropRepository;
 import de.fhdo.bottledrop.empties.domain.repository.DropPointRepository;
 import de.fhdo.bottledrop.empties.domain.valueobject.BottleType;
 import de.fhdo.bottledrop.empties.domain.valueobject.Capacity;
+import de.fhdo.bottledrop.empties.infrastructure.client.WarehouseClient;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -20,13 +21,16 @@ public class BottleDropApplicationService {
 
     private final BottleDropRepository repository;
     private final DropPointRepository dropPointRepository;
+    private final WarehouseClient warehouseClient;
 
     public BottleDropApplicationService(
             BottleDropRepository repository,
-            DropPointRepository dropPointRepository
+            DropPointRepository dropPointRepository,
+            WarehouseClient warehouseClient
     ) {
         this.repository = repository;
         this.dropPointRepository = dropPointRepository;
+        this.warehouseClient = warehouseClient;
     }
 
     public BottleDropResponse startTransaction(StartBottleDropRequest request) {
@@ -100,6 +104,15 @@ public class BottleDropApplicationService {
                 repository.findById(transactionId)
                         .orElseThrow(() ->
                                 new IllegalArgumentException("Transaction not found"));
+
+        boolean transferSent = warehouseClient.sendEmptiesTransfer(
+                transaction.getDropPoint().getDropPointId(),
+                transaction.getBottles().size()
+        );
+
+        if (!transferSent) {
+            throw new IllegalStateException("Unable to notify Warehouse service.");
+        }
 
         transaction.requestTransfer(UUID.randomUUID().toString());
 
