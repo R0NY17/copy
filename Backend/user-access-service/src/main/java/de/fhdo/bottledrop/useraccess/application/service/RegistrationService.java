@@ -13,25 +13,43 @@ import org.springframework.transaction.annotation.Transactional;
 public class RegistrationService {
 
     private final UserRepository userRepository;
+    private final RegistrationCodeService registrationCodeService;
     private final UserFactory userFactory = new UserFactory();
 
-    public RegistrationService(UserRepository userRepository) {
+    public RegistrationService(
+            UserRepository userRepository,
+            RegistrationCodeService registrationCodeService
+    ) {
         this.userRepository = userRepository;
+        this.registrationCodeService = registrationCodeService;
     }
 
     @Transactional
-    public UserAccessView registerUser(String fullName, String email, String rawPassword) {
+    public UserAccessView registerUser(
+            String fullName,
+            String email,
+            String rawPassword,
+            Boolean visitor,
+            Role requestedRole,
+            String registrationCode
+    ) {
         String normalizedEmail = Email.of(email).value();
 
         if (userRepository.existsByEmail(normalizedEmail)) {
             throw new IllegalArgumentException("A user with this email already exists.");
         }
 
+        Role assignedRole = registrationCodeService.resolveRole(
+                visitor,
+                requestedRole,
+                registrationCode
+        );
+
         User user = userFactory.createUser(
                 fullName,
                 normalizedEmail,
                 rawPassword,
-                Role.VISITOR
+                assignedRole
         );
 
         User savedUser = userRepository.save(user);

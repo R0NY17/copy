@@ -3,98 +3,76 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Create or Edit User | User Access Service</title>
+  <title>Staff Onboarding | User Access Service</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
+
 <body data-page="user-form">
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
   <section class="app-layout" aria-label="BottleDrop User Access Service layout">
     <aside class="sidebar" aria-label="Service sidebar">
       <header class="sidebar-header">
-        <a class="brand-link" href="index.html" aria-label="BottleDrop home">
+        <a class="brand-link" href="/index.html" aria-label="BottleDrop home">
           <img class="brand-logo" src="logo.png" alt="BottleDrop logo">
         </a>
       </header>
+
       <nav class="sidebar-nav" aria-label="User access navigation">
         <p class="nav-section-title">General</p>
         <ul class="nav-list">
-          <li><a class="nav-link" href="index.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-dashboard"></use></svg>Dashboard</a></li>
-          <li><a class="nav-link" href="login.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-login"></use></svg>Login</a></li>
-          <li><a class="nav-link" href="signup.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-signup"></use></svg>Visitor Sign Up</a></li>
-          <li><a class="nav-link" href="profile.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-profile"></use></svg>My Profile</a></li>
-          <li><a class="nav-link" aria-current="page" href="users.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-users"></use></svg>User Management</a></li>
-          <li><a class="nav-link" href="access-check.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-access"></use></svg>Access Check</a></li>
+          <li><a class="nav-link" href="/index.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-dashboard"></use></svg>Dashboard</a></li>
+          <li><a class="nav-link" href="/login.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-login"></use></svg>Login</a></li>
+          <li><a class="nav-link" href="/signup.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-signup"></use></svg>Sign Up</a></li>
+          <li><a class="nav-link" href="/profile.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-profile"></use></svg>My Profile</a></li>
+          <li><a class="nav-link" href="/users.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-users"></use></svg>User Lookup</a></li>
+          <li><a class="nav-link" href="/access-check.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-access"></use></svg>Access Check</a></li>
         </ul>
       </nav>
     </aside>
 
     <main class="page-shell" id="main-content">
       <header class="topbar">
-        <p class="breadcrumb">BottleDrop HQ / <strong>Create or Edit User</strong></p>
+        <p class="breadcrumb">BottleDrop HQ / <strong>Staff Onboarding</strong></p>
         <p class="breadcrumb" id="currentUserBanner" aria-label="Current demo user"></p>
       </header>
 
-      <section class="page-content" aria-labelledby="formTitle">
+      <section class="page-content" aria-labelledby="page-title">
         <header class="page-intro">
-          <span class="page-icon" aria-hidden="true"><svg focusable="false"><use href="assets/icons.svg#icon-add"></use></svg></span>
+          <span class="page-icon" aria-hidden="true">
+            <svg focusable="false"><use href="assets/icons.svg#icon-add"></use></svg>
+          </span>
           <article>
-            <h2 class="page-title" id="formTitle">Create User Account</h2>
-            <p class="page-description">This form is used by planners to create staff users or update existing user accounts.</p>
+            <h2 class="page-title" id="page-title">Staff Onboarding</h2>
+            <p class="page-description">
+              Staff users are created through the signup page with role-specific access codes.
+            </p>
           </article>
         </header>
 
-        <article class="card form-card">
+        <article class="card">
           <header class="card-header">
-            <h3 class="card-title">Account details</h3>
-            <p class="card-description">Use this page for Planner, Warehouse Assistant, Bartender, Bottle Drop Staff, or Visitor accounts.</p>
+            <h3 class="card-title">How roles are assigned</h3>
+            <p class="card-description">
+              The backend does not allow users to freely select privileged roles.
+            </p>
           </header>
-          <section class="card-body">
-            <form id="userForm">
-              <fieldset>
-                <legend>User information</legend>
-                <section class="form-grid">
-                  <p class="form-field form-field-full">
-                    <label for="fullName">Full name</label>
-                    <input class="input-field" id="fullName" name="fullName" type="text" autocomplete="name" required>
-                  </p>
-                  <p class="form-field">
-                    <label for="email">Email address</label>
-                    <input class="input-field" id="email" name="email" type="email" autocomplete="email" required>
-                  </p>
-                  <p class="form-field">
-                    <label for="phone">Phone number</label>
-                    <input class="input-field" id="phone" name="phone" type="tel" autocomplete="tel">
-                  </p>
-                  <p class="form-field">
-                    <label for="role">Role</label>
-                    <select class="input-field" id="role" name="role" required>
-                      <option value="VISITOR">Visitor</option>
-                      <option value="PLANNER">Planner</option>
-                      <option value="WAREHOUSE_ASSISTANT">Warehouse Assistant</option>
-                      <option value="BARTENDER">Bartender</option>
-                      <option value="BOTTLE_DROP_STAFF">Bottle Drop Staff</option>
-                    </select>
-                  </p>
-                  <p class="form-field">
-                    <label for="status">Status</label>
-                    <select class="input-field" id="status" name="status" required>
-                      <option value="ACTIVE">Active</option>
-                      <option value="INACTIVE">Inactive</option>
-                    </select>
-                  </p>
-                </section>
-              </fieldset>
 
-              <menu class="form-actions">
-                <button class="btn-primary" type="submit">Save User</button>
-                <a class="btn-secondary" href="users.html">Back to User Management</a>
-              </menu>
-              <output class="status-message" id="userFormMessage" aria-live="polite"></output>
-            </form>
+          <section class="card-body">
+            <ul class="policy-list">
+              <li>Visitors register without an access code and receive the VISITOR role.</li>
+              <li>Planners register with the PLANNER access code.</li>
+              <li>Bartenders register with the BARTENDER access code.</li>
+              <li>Warehouse staff register with the WAREHOUSE_STAFF access code.</li>
+            </ul>
+
+            <menu class="form-actions">
+              <a class="btn-primary" href="/signup.html">Open Signup</a>
+              <a class="btn-secondary" href="/users.html">Open User Lookup</a>
+            </menu>
           </section>
         </article>
       </section>
