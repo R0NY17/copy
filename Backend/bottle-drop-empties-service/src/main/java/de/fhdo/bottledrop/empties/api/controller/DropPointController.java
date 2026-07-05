@@ -44,4 +44,12 @@ public class DropPointController {
                 .map(BottleDropMapper::toResponse)
                 .toList();
     }
+
+    @PostMapping("/{dropPointId}/decrease-load")
+    public void decreaseLoad(
+            @PathVariable String dropPointId,
+            @RequestBody de.fhdo.bottledrop.empties.application.dto.DecreaseLoadRequest request
+    ) {
+        bottleDropService.decreaseDropPointLoad(dropPointId, request.amount());
+    }
 }

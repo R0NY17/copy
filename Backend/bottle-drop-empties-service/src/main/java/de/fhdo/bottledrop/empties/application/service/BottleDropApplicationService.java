@@ -130,4 +130,11 @@ public class BottleDropApplicationService {
                 .orElseThrow(() ->
                         new IllegalArgumentException("Transaction not found"));
     }
+
+    public void decreaseDropPointLoad(String dropPointId, int amount) {
+        DropPoint dropPoint = dropPointRepository.findById(dropPointId)
+                .orElseThrow(() -> new IllegalArgumentException("Drop point not found"));
+        dropPoint.decreaseLoad(amount);
+        dropPointRepository.save(dropPoint);
+    }
 }

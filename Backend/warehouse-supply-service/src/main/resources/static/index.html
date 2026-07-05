@@ -128,6 +128,15 @@
               Warehouse Actions
             </button>
           </li>
+          <li>
+            <button onclick="switchTab('droppoints')" id="nav-droppoints" class="w-full flex items-center gap-3 px-2 py-2 rounded-md text-[13px] font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors">
+              <svg class="w-5 h-5 shrink-0" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M32 4l12 16h-8v20h-8V20h-8L32 4z" />
+                <path d="M12 40v12c0 4 4 8 8 8h24c4 0 8-4 8-8V40" />
+              </svg>
+              BottleDrop Locations
+            </button>
+          </li>
         </ul>
       </section>
 
@@ -305,7 +314,7 @@
               </div>
               <div>
                 <label class="block text-[12px] font-medium text-brand-hover mb-1">Source Drop Point</label>
-                <input type="text" id="emptiesSource" placeholder="drop-point-1" class="input-field border-brand-light">
+                <select id="emptiesSource" class="input-field border-brand-light focus:border-brand-primary"></select>
               </div>
               <div>
                 <label class="block text-[12px] font-medium text-brand-hover mb-1">Quantity</label>
@@ -336,6 +345,42 @@
             </fieldset>
           </article>
         </div>
+      </section>
+
+      <section id="view-droppoints" class="p-8 max-w-[1200px] mx-auto w-full hidden">
+        <header class="mb-8 flex items-center gap-4">
+          <div class="w-10 h-10 bg-brand-light text-brand-primary rounded-lg flex items-center justify-center border border-brand-primary/20">
+            <svg class="w-7 h-7" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M32 4l12 16h-8v20h-8V20h-8L32 4z" />
+              <path d="M12 40v12c0 4 4 8 8 8h24c4 0 8-4 8-8V40" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-2xl font-bold text-slate-900 leading-tight">BottleDrop Locations</h2>
+            <p class="text-[13px] text-slate-500 mt-1">Monitor remote drop point capacities and received bottles.</p>
+          </div>
+        </header>
+
+        <article class="bg-white border border-slate-200 rounded-xl shadow-sm mb-10 overflow-hidden">
+          <header class="px-6 py-4 border-b border-slate-200 bg-slate-50/50 flex justify-between items-center">
+            <h3 class="font-semibold text-slate-800 text-[14px]">BottleDrop Network Status</h3>
+          </header>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 text-[12px] font-semibold text-slate-500 uppercase tracking-wider bg-slate-50/30">
+                  <th class="py-3 px-6 font-medium">ID</th>
+                  <th class="py-3 px-6 font-medium">Drop Point</th>
+                  <th class="py-3 px-6 font-medium">Location</th>
+                  <th class="py-3 px-6 font-medium text-right">Current Load</th>
+                  <th class="py-3 px-6 font-medium text-right">Total Received</th>
+                  <th class="py-3 px-6 font-medium text-center">Status</th>
+                </tr>
+              </thead>
+              <tbody id="table-droppoints" class="text-[13px] text-slate-700 divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </article>
       </section>
 
       <section id="view-details" class="p-8 max-w-[1200px] mx-auto w-full hidden">
@@ -405,10 +450,14 @@
       document.getElementById('view-management').classList.add('hidden');
       document.getElementById('view-actions').classList.add('hidden');
       document.getElementById('view-details').classList.add('hidden');
+      document.getElementById('view-droppoints').classList.add('hidden');
       
       document.getElementById('nav-dashboard').className = "w-full flex items-center gap-3 px-2 py-2 rounded-md text-[13px] font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors";
       document.getElementById('nav-management').className = "w-full flex items-center gap-3 px-2 py-2 rounded-md text-[13px] font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors";
       document.getElementById('nav-actions').className = "w-full flex items-center gap-3 px-2 py-2 rounded-md text-[13px] font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors";
+      if(document.getElementById('nav-droppoints')) {
+        document.getElementById('nav-droppoints').className = "w-full flex items-center gap-3 px-2 py-2 rounded-md text-[13px] font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors";
+      }
       
       document.getElementById('view-' + tabId).classList.remove('hidden');
       if(document.getElementById('nav-' + tabId)) {
@@ -419,7 +468,8 @@
         'dashboard': 'Live Dashboard',
         'management': 'System Management',
         'actions': 'Warehouse Actions',
-        'details': 'Warehouse Details'
+        'details': 'Warehouse Details',
+        'droppoints': 'BottleDrop Locations'
       };
       if (titles[tabId]) document.getElementById('header-title').innerText = titles[tabId];
     }
@@ -454,18 +504,22 @@
     const api = '/api/warehouses';
     let globalWarehouses = [];
     let globalRequests = [];
+    let globalDropPoints = [];
 
     async function refreshAll() {
       try {
-        const [warehouseData, requestData] = await Promise.all([
+        const [warehouseData, requestData, dropPointData] = await Promise.all([
           fetchJson(api),
-          fetchJson(`${api}/refill-requests`)
+          fetchJson(`${api}/refill-requests`),
+          fetchJson(`/api/external/bottle-drop/drop-points`).catch(() => [])
         ]);
 
         globalWarehouses = warehouseData;
         globalRequests = requestData;
+        globalDropPoints = dropPointData;
         
         renderDashboard();
+        renderDropPoints();
         syncSelects();
         showNotification('Warehouse data loaded.');
       } catch (error) {
@@ -499,6 +553,15 @@
         ? '<option value="">Select a request</option>' + globalRequests.map((r) => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.barId)} / ${escapeHtml(r.beverageTypeId)} / ${escapeHtml(r.status)}</option>`).join('')
         : '<option value="">No requests yet</option>';
       if (currentRequestValue) processRequest.value = currentRequestValue;
+      
+      const emptiesSource = document.getElementById('emptiesSource');
+      if (emptiesSource) {
+        const currentSourceValue = emptiesSource.value;
+        emptiesSource.innerHTML = globalDropPoints && globalDropPoints.length
+          ? '<option value="">Select a drop point</option>' + globalDropPoints.map((dp) => `<option value="${escapeHtml(dp.dropPointId)}">${escapeHtml(dp.name)} (${escapeHtml(dp.dropPointId)})</option>`).join('')
+          : '<option value="">No drop points available</option>';
+        if (currentSourceValue) emptiesSource.value = currentSourceValue;
+      }
       
       const sidebarList = document.getElementById('sidebar-dynamic-list');
       sidebarList.innerHTML = '';
@@ -597,6 +660,50 @@
         });
       } else {
         tb.innerHTML = `<tr><td colspan="2" class="py-6 text-center text-[13px] text-slate-400 italic">No stock configured.</td></tr>`;
+      }
+    }
+
+    function renderDropPoints() {
+      const table = document.getElementById('table-droppoints');
+      if (!table) return;
+      table.innerHTML = '';
+      
+      const receivedCounts = {};
+      globalWarehouses.forEach(w => {
+        if (w.emptiesTransfers) {
+          w.emptiesTransfers.forEach(t => {
+            if (!receivedCounts[t.sourceBottleDropPointId]) receivedCounts[t.sourceBottleDropPointId] = 0;
+            receivedCounts[t.sourceBottleDropPointId] += t.quantity;
+          });
+        }
+      });
+
+      if(globalDropPoints && globalDropPoints.length > 0) {
+        globalDropPoints.forEach(dp => {
+          const used = dp.currentLoad || 0;
+          const total = dp.maximumCapacity || 0;
+          const received = receivedCounts[dp.dropPointId] || 0;
+          
+          let statusBadge = '<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800">Normal</span>';
+          if (total > 0) {
+            const ratio = used / total;
+            if (ratio >= 1.0) statusBadge = '<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800">Full</span>';
+            else if (ratio >= 0.8) statusBadge = '<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-yellow-100 text-yellow-800">Almost Full</span>';
+          }
+
+          table.innerHTML += `
+            <tr class="hover:bg-slate-50 transition-colors">
+              <td class="py-3 px-6 text-slate-500 font-mono text-xs">${escapeHtml(dp.dropPointId)}</td>
+              <td class="py-3 px-6 font-medium text-slate-900">${escapeHtml(dp.name)}</td>
+              <td class="py-3 px-6 text-slate-600">${escapeHtml(dp.address)}</td>
+              <td class="py-3 px-6 text-right">${used} / ${total}</td>
+              <td class="py-3 px-6 text-right font-semibold text-brand-primary">${received}</td>
+              <td class="py-3 px-6 text-center">${statusBadge}</td>
+            </tr>
+          `;
+        });
+      } else {
+        table.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-[13px] text-slate-400 italic">No Drop Points found or service unavailable.</td></tr>`;
       }
     }
 
