@@ -10,6 +10,7 @@ import de.fhdo.bottledrop.useraccess.api.dto.RegisterUserRequest;
 import de.fhdo.bottledrop.useraccess.api.dto.UserResponse;
 import de.fhdo.bottledrop.useraccess.application.service.AccessValidationService;
 import de.fhdo.bottledrop.useraccess.application.service.AuthenticationService;
+import de.fhdo.bottledrop.useraccess.application.service.InternalAdminAuthorizationService;
 import de.fhdo.bottledrop.useraccess.application.service.RegistrationService;
 import de.fhdo.bottledrop.useraccess.application.service.UserAccessQueryService;
 import de.fhdo.bottledrop.useraccess.application.service.UserManagementService;
@@ -27,19 +28,22 @@ public class UserAccessController {
     private final AccessValidationService accessValidationService;
     private final UserAccessQueryService userAccessQueryService;
     private final UserManagementService userManagementService;
+    private final InternalAdminAuthorizationService internalAdminAuthorizationService;
 
     public UserAccessController(
             RegistrationService registrationService,
             AuthenticationService authenticationService,
             AccessValidationService accessValidationService,
             UserAccessQueryService userAccessQueryService,
-            UserManagementService userManagementService
+            UserManagementService userManagementService,
+            InternalAdminAuthorizationService internalAdminAuthorizationService
     ) {
         this.registrationService = registrationService;
         this.authenticationService = authenticationService;
         this.accessValidationService = accessValidationService;
         this.userAccessQueryService = userAccessQueryService;
         this.userManagementService = userManagementService;
+        this.internalAdminAuthorizationService = internalAdminAuthorizationService;
     }
 
     @PostMapping("/users")
@@ -48,8 +52,7 @@ public class UserAccessController {
                 registrationService.registerUser(
                         request.fullName(),
                         request.email(),
-                        request.password(),
-                        request.role()
+                        request.password()
                 )
         );
 
@@ -105,11 +108,14 @@ public class UserAccessController {
         );
     }
 
-    @PutMapping("/users/{userId}/role")
+    @PutMapping("/internal/users/{userId}/role")
     public ResponseEntity<UserResponse> changeUserRole(
             @PathVariable String userId,
-            @RequestBody ChangeRoleRequest request
+            @RequestBody ChangeRoleRequest request,
+            @RequestHeader(value = "X-Internal-Admin-Key", required = false) String internalAdminKey
     ) {
+        internalAdminAuthorizationService.requireInternalAdmin(internalAdminKey);
+
         UserResponse response = UserResponse.from(
                 userManagementService.changeRole(userId, request.role())
         );
@@ -117,11 +123,14 @@ public class UserAccessController {
         return ResponseEntity.ok(response);
     }
 
-    @PutMapping("/users/{userId}/status")
+    @PutMapping("/internal/users/{userId}/status")
     public ResponseEntity<UserResponse> changeUserStatus(
             @PathVariable String userId,
-            @RequestBody ChangeStatusRequest request
+            @RequestBody ChangeStatusRequest request,
+            @RequestHeader(value = "X-Internal-Admin-Key", required = false) String internalAdminKey
     ) {
+        internalAdminAuthorizationService.requireInternalAdmin(internalAdminKey);
+
         UserResponse response = UserResponse.from(
                 userManagementService.changeStatus(userId, request.accountStatus())
         );
