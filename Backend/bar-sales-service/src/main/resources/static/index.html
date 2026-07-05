@@ -190,6 +190,7 @@
                   <th class="py-3 px-6 font-medium">Beverage</th>
                   <th class="py-3 px-6 font-medium text-right">Quantity</th>
                   <th class="py-3 px-6 font-medium text-right">Threshold</th>
+                  <th class="py-3 px-6 font-medium text-right">Max Cap</th>
                   <th class="py-3 px-6 font-medium">Status</th>
                 </tr>
               </thead>
@@ -266,7 +267,7 @@
                 <label class="block text-[12px] font-medium text-slate-600 mb-1">Beverage Type</label>
                 <input type="text" id="beverageType" placeholder="e.g. Cola" class="input-field">
               </div>
-              <div class="grid grid-cols-2 gap-4">
+              <div class="grid grid-cols-3 gap-4">
                 <div>
                   <label class="block text-[12px] font-medium text-slate-600 mb-1">Quantity</label>
                   <input type="number" id="stockQty" placeholder="100" class="input-field">
@@ -274,6 +275,10 @@
                 <div>
                   <label class="block text-[12px] font-medium text-slate-600 mb-1">Threshold</label>
                   <input type="number" id="stockThreshold" placeholder="20" class="input-field">
+                </div>
+                <div>
+                  <label class="block text-[12px] font-medium text-slate-600 mb-1">Max Capacity</label>
+                  <input type="number" id="stockMaxCapacity" placeholder="500" class="input-field">
                 </div>
               </div>
               <div class="md:col-span-2 pt-2">
@@ -368,6 +373,7 @@
                   <th class="py-3 px-6 font-medium">Beverage</th>
                   <th class="py-3 px-6 font-medium text-right">Quantity</th>
                   <th class="py-3 px-6 font-medium text-right">Threshold</th>
+                  <th class="py-3 px-6 font-medium text-right">Max Cap</th>
                   <th class="py-3 px-6 font-medium">Status</th>
                 </tr>
               </thead>
@@ -501,6 +507,7 @@
                 <td class="py-3 px-6">${s.beverageTypeId}</td>
                 <td class="py-3 px-6 text-right font-medium ${isDanger ? 'text-red-600' : ''}">${s.quantity}</td>
                 <td class="py-3 px-6 text-right text-slate-400">${s.refillThreshold}</td>
+                <td class="py-3 px-6 text-right text-slate-400">${s.maxCapacity || 500}</td>
                 <td class="py-3 px-6">${badge}</td>
               </tr>
             `;
@@ -518,13 +525,22 @@
       }
       
       requests.forEach(req => {
+        let statusBadge = '';
+        if (req.status === 'CREATED') {
+            statusBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-orange-100 text-orange-800 border border-orange-200 shadow-sm">${req.status}</span>`;
+        } else if (req.status === 'FULFILLED') {
+            statusBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800 border border-green-200 shadow-sm">${req.status}</span>`;
+        } else {
+            statusBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-800 border border-slate-200 shadow-sm">${req.status}</span>`;
+        }
+
         tableRefills.innerHTML += `
           <tr class="hover:bg-red-50/50 transition-colors">
             <td class="py-3 px-6 font-mono text-xs text-slate-500">${req.barId}</td>
             <td class="py-3 px-6 font-medium text-slate-900">${req.beverageTypeId}</td>
             <td class="py-3 px-6 text-right font-semibold text-red-600">${req.requestedQuantity}</td>
             <td class="py-3 px-6 text-right">
-              <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-orange-100 text-orange-800 border border-orange-200 shadow-sm">${req.status}</span>
+              ${statusBadge}
             </td>
           </tr>
         `;
@@ -581,6 +597,7 @@
             <td class="py-3 px-6">${s.beverageTypeId}</td>
             <td class="py-3 px-6 text-right font-medium ${isDanger ? 'text-red-600' : ''}">${s.quantity}</td>
             <td class="py-3 px-6 text-right text-slate-400">${s.refillThreshold}</td>
+            <td class="py-3 px-6 text-right text-slate-400">${s.maxCapacity || 500}</td>
             <td class="py-3 px-6">${badge}</td>
           </tr>
         `;
@@ -609,18 +626,20 @@
       const beverageTypeId = document.getElementById('beverageType').value;
       const quantity = parseInt(document.getElementById('stockQty').value);
       const refillThreshold = parseInt(document.getElementById('stockThreshold').value);
+      const maxCapacity = parseInt(document.getElementById('stockMaxCapacity').value);
       
-      if(!barId || !beverageTypeId || isNaN(quantity) || isNaN(refillThreshold)) return showNotification("Please fill all fields correctly", true);
+      if(!barId || !beverageTypeId || isNaN(quantity) || isNaN(refillThreshold) || isNaN(maxCapacity)) return showNotification("Please fill all fields correctly", true);
       
       await fetch(`${CONFIG.apiBaseUrl}/api/bars/${barId}/stock`, {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({ beverageTypeId, quantity, refillThreshold })
+        body: JSON.stringify({ beverageTypeId, quantity, refillThreshold, maxCapacity })
       });
       
       document.getElementById('beverageType').value = '';
       document.getElementById('stockQty').value = '';
       document.getElementById('stockThreshold').value = '';
+      document.getElementById('stockMaxCapacity').value = '';
       refreshData();
       showNotification(`Stock inventory updated!`);
     }
