@@ -32,7 +32,7 @@ public class SupplyDispatch {
 
     public SupplyDispatch(String barId, String beverageTypeId, int quantity) {
         this.barId = barId;
-        this.beverageTypeId = beverageTypeId;
+        this.beverageTypeId = beverageTypeId != null ? beverageTypeId.trim() : null;
         this.quantity = quantity;
     }
 
@@ -65,7 +65,7 @@ public class SupplyDispatch {
     }
 
     public void setBeverageTypeId(String beverageTypeId) {
-        this.beverageTypeId = beverageTypeId;
+        this.beverageTypeId = beverageTypeId != null ? beverageTypeId.trim() : null;
     }
 
     public int getQuantity() {

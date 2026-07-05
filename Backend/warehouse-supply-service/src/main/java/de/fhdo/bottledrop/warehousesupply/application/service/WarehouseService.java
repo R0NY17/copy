@@ -105,9 +105,13 @@ public class WarehouseService {
 
         WarehouseStockItem stockItem = warehouseStockItemRepository
             .findByWarehouse_IdAndBeverageTypeId(warehouseId, request.getBeverageTypeId())
-                .orElseThrow(() -> new IllegalArgumentException("No warehouse stock for beverage type"));
+            .orElse(null);
 
-        int fulfilledQuantity = Math.min(stockItem.getQuantity(), request.getRequestedQuantity());
+        int fulfilledQuantity = 0;
+        if (stockItem != null) {
+            fulfilledQuantity = Math.min(stockItem.getQuantity(), request.getRequestedQuantity());
+        }
+
         if (fulfilledQuantity <= 0) {
             request.reject();
             return refillRequestRepository.save(request);
@@ -130,7 +134,13 @@ public class WarehouseService {
             Map<String, Object> payload = new HashMap<>();
             payload.put("beverageTypeId", request.getBeverageTypeId());
             payload.put("quantity", fulfilledQuantity);
-            restTemplate.postForEntity(url, payload, String.class);
+            
+            org.springframework.http.HttpHeaders headers = new org.springframework.http.HttpHeaders();
+            headers.set("X-Internal-System", "true");
+            headers.setContentType(org.springframework.http.MediaType.APPLICATION_JSON);
+            
+            org.springframework.http.HttpEntity<Map<String, Object>> entity = new org.springframework.http.HttpEntity<>(payload, headers);
+            restTemplate.postForEntity(url, entity, String.class);
         } catch (Exception e) {
             System.err.println("Failed to notify bar sales service of delivery: " + e.getMessage());
         }
