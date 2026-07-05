@@ -23,7 +23,7 @@ public class BarStockItem {
     public BarStockItem() {}
 
     public BarStockItem(String beverageTypeId, int quantity, int refillThreshold, int maxCapacity) {
-        this.beverageTypeId = beverageTypeId;
+        this.beverageTypeId = beverageTypeId != null ? beverageTypeId.trim() : null;
         this.quantity = quantity;
         this.refillThreshold = refillThreshold;
         this.maxCapacity = maxCapacity;
@@ -50,7 +50,7 @@ public class BarStockItem {
     }
 
     public void setBeverageTypeId(String beverageTypeId) {
-        this.beverageTypeId = beverageTypeId;
+        this.beverageTypeId = beverageTypeId != null ? beverageTypeId.trim() : null;
     }
     public int getQuantity() {
         return quantity;

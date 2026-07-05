@@ -16,7 +16,7 @@ public class PurchaseItem {
     private Purchase purchase;
     public PurchaseItem() {}
     public PurchaseItem(String beverageTypeId, int quantity, double unitPrice) {
-        this.beverageTypeId = beverageTypeId;
+        this.beverageTypeId = beverageTypeId != null ? beverageTypeId.trim() : null;
         this.quantity = quantity;
         this.unitPrice = unitPrice;
         this.subtotal = quantity * unitPrice;
@@ -33,7 +33,7 @@ public class PurchaseItem {
     }
 
     public void setBeverageTypeId(String beverageTypeId) {
-        this.beverageTypeId = beverageTypeId;
+        this.beverageTypeId = beverageTypeId != null ? beverageTypeId.trim() : null;
     }
     public int getQuantity() {
         return quantity;

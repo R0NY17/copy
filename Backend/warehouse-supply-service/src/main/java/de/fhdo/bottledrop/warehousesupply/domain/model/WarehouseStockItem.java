@@ -21,7 +21,7 @@ public class WarehouseStockItem {
     public WarehouseStockItem() {}
 
     public WarehouseStockItem(String beverageTypeId, int quantity) {
-        this.beverageTypeId = beverageTypeId;
+        this.beverageTypeId = beverageTypeId != null ? beverageTypeId.trim() : null;
         this.quantity = quantity;
     }
 
@@ -49,7 +49,7 @@ public class WarehouseStockItem {
     }
 
     public void setBeverageTypeId(String beverageTypeId) {
-        this.beverageTypeId = beverageTypeId;
+        this.beverageTypeId = beverageTypeId != null ? beverageTypeId.trim() : null;
     }
 
     public int getQuantity() {

@@ -33,7 +33,7 @@ public class RefillRequest {
 
     public RefillRequest(String barId, String beverageTypeId, int requestedQuantity) {
         this.barId = barId;
-        this.beverageTypeId = beverageTypeId;
+        this.beverageTypeId = beverageTypeId != null ? beverageTypeId.trim() : null;
         this.requestedQuantity = requestedQuantity;
     }
 
@@ -68,7 +68,7 @@ public class RefillRequest {
     }
 
     public void setBeverageTypeId(String beverageTypeId) {
-        this.beverageTypeId = beverageTypeId;
+        this.beverageTypeId = beverageTypeId != null ? beverageTypeId.trim() : null;
     }
 
     public int getRequestedQuantity() {
