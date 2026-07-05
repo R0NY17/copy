@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Visitor Sign Up | User Access Service</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="signup">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <section class="app-layout" aria-label="BottleDrop User Access Service layout">
+    <aside class="sidebar" aria-label="Service sidebar">
+      <header class="sidebar-header">
+        <a class="brand-link" href="index.html" aria-label="BottleDrop home">
+          <img class="brand-logo" src="logo.png" alt="BottleDrop logo">
+        </a>
+      </header>
+      <nav class="sidebar-nav" aria-label="User access navigation">
+        <p class="nav-section-title">General</p>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="index.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-dashboard"></use></svg>Dashboard</a></li>
+          <li><a class="nav-link" href="login.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-login"></use></svg>Login</a></li>
+          <li><a class="nav-link" aria-current="page" href="signup.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-signup"></use></svg>Visitor Sign Up</a></li>
+          <li><a class="nav-link" href="profile.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-profile"></use></svg>My Profile</a></li>
+          <li><a class="nav-link" href="users.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-users"></use></svg>User Management</a></li>
+          <li><a class="nav-link" href="access-check.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-access"></use></svg>Access Check</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main class="page-shell" id="main-content">
+      <header class="topbar">
+        <p class="breadcrumb">BottleDrop HQ / <strong>Visitor Sign Up</strong></p>
+        <p class="breadcrumb" id="currentUserBanner" aria-label="Current demo user"></p>
+      </header>
+
+      <section class="page-content" aria-labelledby="page-title">
+        <header class="page-intro">
+          <span class="page-icon" aria-hidden="true"><svg focusable="false"><use href="assets/icons.svg#icon-signup"></use></svg></span>
+          <article>
+            <h2 class="page-title" id="page-title">Visitor Sign Up</h2>
+            <p class="page-description">Visitors can register themselves. Staff roles are created by a planner from the user management page.</p>
+          </article>
+        </header>
+
+        <article class="card form-card">
+          <header class="card-header">
+            <h3 class="card-title">Create a visitor account</h3>
+            <p class="card-description">The role is fixed as Visitor to keep operational roles controlled by planners.</p>
+          </header>
+          <section class="card-body">
+            <form id="signupForm">
+              <fieldset>
+                <legend>Personal details</legend>
+                <section class="form-grid">
+                  <p class="form-field form-field-full">
+                    <label for="fullName">Full name</label>
+                    <input class="input-field" id="fullName" name="fullName" type="text" autocomplete="name" required>
+                  </p>
+                  <p class="form-field">
+                    <label for="email">Email address</label>
+                    <input class="input-field" id="email" name="email" type="email" autocomplete="email" required>
+                  </p>
+                  <p class="form-field">
+                    <label for="phone">Phone number</label>
+                    <input class="input-field" id="phone" name="phone" type="tel" autocomplete="tel">
+                  </p>
+                </section>
+              </fieldset>
+
+              <fieldset>
+                <legend>Security details</legend>
+                <section class="form-grid">
+                  <p class="form-field">
+                    <label for="password">Password</label>
+                    <input class="input-field" id="password" name="password" type="password" autocomplete="new-password" required>
+                  </p>
+                  <p class="form-field">
+                    <label for="confirmPassword">Confirm password</label>
+                    <input class="input-field" id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" required>
+                  </p>
+                  <p class="form-field form-field-full">
+                    <label for="rolePreview">Assigned role</label>
+                    <input class="input-field" id="rolePreview" type="text" value="Visitor" disabled>
+                  </p>
+                </section>
+              </fieldset>
+
+              <menu class="form-actions">
+                <button class="btn-primary" type="submit">Create Visitor Account</button>
+                <a class="btn-secondary" href="profile.html">Open Profile</a>
+              </menu>
+              <output class="status-message" id="signupMessage" aria-live="polite"></output>
+            </form>
+          </section>
+        </article>
+      </section>
+    </main>
+  </section>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

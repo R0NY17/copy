@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile | User Access Service</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="profile">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <section class="app-layout" aria-label="BottleDrop User Access Service layout">
+    <aside class="sidebar" aria-label="Service sidebar">
+      <header class="sidebar-header">
+        <a class="brand-link" href="index.html" aria-label="BottleDrop home">
+          <img class="brand-logo" src="logo.png" alt="BottleDrop logo">
+        </a>
+      </header>
+      <nav class="sidebar-nav" aria-label="User access navigation">
+        <p class="nav-section-title">General</p>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="index.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-dashboard"></use></svg>Dashboard</a></li>
+          <li><a class="nav-link" href="login.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-login"></use></svg>Login</a></li>
+          <li><a class="nav-link" href="signup.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-signup"></use></svg>Visitor Sign Up</a></li>
+          <li><a class="nav-link" aria-current="page" href="profile.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-profile"></use></svg>My Profile</a></li>
+          <li><a class="nav-link" href="users.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-users"></use></svg>User Management</a></li>
+          <li><a class="nav-link" href="access-check.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-access"></use></svg>Access Check</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main class="page-shell" id="main-content">
+      <header class="topbar">
+        <p class="breadcrumb">BottleDrop HQ / <strong>My Profile</strong></p>
+        <p class="breadcrumb" id="currentUserBanner" aria-label="Current demo user"></p>
+      </header>
+
+      <section class="page-content" aria-labelledby="page-title">
+        <header class="page-intro">
+          <span class="page-icon" aria-hidden="true"><svg focusable="false"><use href="assets/icons.svg#icon-profile"></use></svg></span>
+          <article>
+            <h2 class="page-title" id="page-title">Role-Based Profile</h2>
+            <p class="page-description">This page shows how the profile view changes depending on the logged-in user's role.</p>
+          </article>
+        </header>
+
+        <section class="profile-summary" aria-label="Current user profile">
+          <article class="card profile-card">
+            <header>
+              <h3 class="profile-name" id="profileName">User name</h3>
+              <p class="profile-meta" id="profileEmail">email@example.com</p>
+            </header>
+            <dl class="profile-details">
+              <dt>User ID</dt>
+              <dd id="profileId">-</dd>
+              <dt>Role</dt>
+              <dd id="profileRole">-</dd>
+              <dt>Status</dt>
+              <dd id="profileStatus">-</dd>
+              <dt>Phone</dt>
+              <dd id="profilePhone">-</dd>
+              <dt>Created on</dt>
+              <dd id="profileCreatedAt">-</dd>
+            </dl>
+          </article>
+
+          <article class="card">
+            <header class="card-header">
+              <h3 class="card-title">Role Permissions</h3>
+              <p class="card-description" id="roleDescription">Role description</p>
+            </header>
+            <section class="card-body">
+              <ul class="action-list" id="permissionList"></ul>
+            </section>
+          </article>
+        </section>
+      </section>
+    </main>
+  </section>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
