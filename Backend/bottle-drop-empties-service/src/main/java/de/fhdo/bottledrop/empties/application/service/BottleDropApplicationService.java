@@ -3,10 +3,13 @@ package de.fhdo.bottledrop.empties.application.service;
 import de.fhdo.bottledrop.empties.application.dto.BottleDropResponse;
 import de.fhdo.bottledrop.empties.application.dto.ScanBottleRequest;
 import de.fhdo.bottledrop.empties.application.dto.StartBottleDropRequest;
-import de.fhdo.bottledrop.empties.domain.model.*;
+import de.fhdo.bottledrop.empties.domain.model.BottleDropTransaction;
+import de.fhdo.bottledrop.empties.domain.model.DropPoint;
+import de.fhdo.bottledrop.empties.domain.model.EmptyBottle;
 import de.fhdo.bottledrop.empties.domain.repository.BottleDropRepository;
-import de.fhdo.bottledrop.empties.domain.valueobject.*;
-
+import de.fhdo.bottledrop.empties.domain.repository.DropPointRepository;
+import de.fhdo.bottledrop.empties.domain.valueobject.BottleType;
+import de.fhdo.bottledrop.empties.domain.valueobject.Capacity;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -16,23 +19,27 @@ import java.util.UUID;
 public class BottleDropApplicationService {
 
     private final BottleDropRepository repository;
+    private final DropPointRepository dropPointRepository;
 
-    public BottleDropApplicationService(BottleDropRepository repository) {
+    public BottleDropApplicationService(
+            BottleDropRepository repository,
+            DropPointRepository dropPointRepository
+    ) {
         this.repository = repository;
+        this.dropPointRepository = dropPointRepository;
     }
 
     public BottleDropResponse startTransaction(StartBottleDropRequest request) {
 
-        DropPoint dropPoint = new DropPoint(
-                request.dropPointId(),
-                request.dropPointName(),
-                new GeoLocation(
-                        request.latitude(),
-                        request.longitude(),
-                        request.address()
-                ),
-                new Capacity(request.capacity(), 0)
-        );
+        DropPoint dropPoint = dropPointRepository.findById(request.dropPointId())
+                .orElseGet(() -> dropPointRepository.save(
+                        new DropPoint(
+                                request.dropPointId(),
+                                request.dropPointName(),
+                                request.address(),
+                                new Capacity(request.capacity(), 0)
+                        )
+                ));
 
         BottleDropTransaction transaction =
                 new BottleDropTransaction(
@@ -67,6 +74,7 @@ public class BottleDropApplicationService {
 
         transaction.addBottle(bottle);
 
+        dropPointRepository.save(transaction.getDropPoint());
         repository.save(transaction);
 
         return BottleDropMapper.toResponse(transaction);

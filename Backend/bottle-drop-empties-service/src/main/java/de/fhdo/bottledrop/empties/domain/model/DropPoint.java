@@ -1,8 +1,9 @@
 package de.fhdo.bottledrop.empties.domain.model;
 
 import de.fhdo.bottledrop.empties.domain.valueobject.Capacity;
-import de.fhdo.bottledrop.empties.domain.valueobject.GeoLocation;
-import jakarta.persistence.*;
+import jakarta.persistence.Embedded;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
 
 @Entity
 public class DropPoint {
@@ -12,8 +13,7 @@ public class DropPoint {
 
     private String name;
 
-    @Embedded
-    private GeoLocation location;
+    private String address;
 
     @Embedded
     private Capacity capacity;
@@ -21,10 +21,15 @@ public class DropPoint {
     protected DropPoint() {
     }
 
-    public DropPoint(String dropPointId, String name, GeoLocation location, Capacity capacity) {
+    public DropPoint(
+            String dropPointId,
+            String name,
+            String address,
+            Capacity capacity
+    ) {
         this.dropPointId = dropPointId;
         this.name = name;
-        this.location = location;
+        this.address = address;
         this.capacity = capacity;
     }
 
@@ -48,8 +53,8 @@ public class DropPoint {
         return name;
     }
 
-    public GeoLocation getLocation() {
-        return location;
+    public String getAddress() {
+        return address;
     }
 
     public Capacity getCapacity() {
