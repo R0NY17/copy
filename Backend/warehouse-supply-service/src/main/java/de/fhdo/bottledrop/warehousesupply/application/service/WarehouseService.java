@@ -29,6 +29,7 @@ public class WarehouseService {
     @Autowired private SupplyDispatchRepository supplyDispatchRepository;
     @Autowired private EmptiesTransferRepository emptiesTransferRepository;
     @Autowired private RestTemplate restTemplate;
+    @Autowired private de.fhdo.bottledrop.warehousesupply.infrastructure.client.BottleDropClient bottleDropClient;
 
     @Transactional
     public Warehouse createWarehouse(String name, String location) {
@@ -77,6 +78,8 @@ public class WarehouseService {
         warehouse.increaseEmptyBottleStock(quantity);
         EmptiesTransfer transfer = new EmptiesTransfer(sourceBottleDropPointId, quantity);
         warehouse.addEmptiesTransfer(transfer);
+        
+        bottleDropClient.decreaseDropPointLoad(sourceBottleDropPointId, quantity);
 
         return emptiesTransferRepository.save(transfer);
     }
