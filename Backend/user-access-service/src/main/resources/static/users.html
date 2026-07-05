@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Management | User Access Service</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="users">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <section class="app-layout" aria-label="BottleDrop User Access Service layout">
+    <aside class="sidebar" aria-label="Service sidebar">
+      <header class="sidebar-header">
+        <a class="brand-link" href="index.html" aria-label="BottleDrop home">
+          <img class="brand-logo" src="logo.png" alt="BottleDrop logo">
+        </a>
+      </header>
+      <nav class="sidebar-nav" aria-label="User access navigation">
+        <p class="nav-section-title">General</p>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="index.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-dashboard"></use></svg>Dashboard</a></li>
+          <li><a class="nav-link" href="login.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-login"></use></svg>Login</a></li>
+          <li><a class="nav-link" href="signup.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-signup"></use></svg>Visitor Sign Up</a></li>
+          <li><a class="nav-link" href="profile.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-profile"></use></svg>My Profile</a></li>
+          <li><a class="nav-link" aria-current="page" href="users.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-users"></use></svg>User Management</a></li>
+          <li><a class="nav-link" href="access-check.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-access"></use></svg>Access Check</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main class="page-shell" id="main-content">
+      <header class="topbar">
+        <p class="breadcrumb">BottleDrop HQ / <strong>User Management</strong></p>
+        <p class="breadcrumb" id="currentUserBanner" aria-label="Current demo user"></p>
+      </header>
+
+      <section class="page-content" aria-labelledby="page-title">
+        <header class="page-intro">
+          <span class="page-icon" aria-hidden="true"><svg focusable="false"><use href="assets/icons.svg#icon-users"></use></svg></span>
+          <article>
+            <h2 class="page-title" id="page-title">User Management</h2>
+            <p class="page-description">Planner-only page for creating staff accounts, changing roles, and disabling users.</p>
+          </article>
+        </header>
+
+        <article class="card table-card">
+          <header class="table-toolbar">
+            <section>
+              <h3 class="card-title">Registered Users</h3>
+              <p class="card-description">Demo CRUD table for the User Access Service.</p>
+            </section>
+            <a class="btn-primary" href="user-form.html">Create User</a>
+          </header>
+
+          <section class="table-wrapper" aria-label="Registered users table">
+            <table>
+              <caption>List of demo user accounts stored in local storage.</caption>
+              <thead>
+                <tr>
+                  <th scope="col">User</th>
+                  <th scope="col">Role</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Created</th>
+                  <th scope="col">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="usersTableBody" aria-live="polite"></tbody>
+            </table>
+          </section>
+        </article>
+      </section>
+    </main>
+  </section>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
