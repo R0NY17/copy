@@ -9,25 +9,27 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
+
 <body data-page="access-check">
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
   <section class="app-layout" aria-label="BottleDrop User Access Service layout">
     <aside class="sidebar" aria-label="Service sidebar">
       <header class="sidebar-header">
-        <a class="brand-link" href="index.html" aria-label="BottleDrop home">
+        <a class="brand-link" href="/index.html" aria-label="BottleDrop home">
           <img class="brand-logo" src="logo.png" alt="BottleDrop logo">
         </a>
       </header>
+
       <nav class="sidebar-nav" aria-label="User access navigation">
         <p class="nav-section-title">General</p>
         <ul class="nav-list">
-          <li><a class="nav-link" href="index.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-dashboard"></use></svg>Dashboard</a></li>
-          <li><a class="nav-link" href="login.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-login"></use></svg>Login</a></li>
-          <li><a class="nav-link" href="signup.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-signup"></use></svg>Visitor Sign Up</a></li>
-          <li><a class="nav-link" href="profile.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-profile"></use></svg>My Profile</a></li>
-          <li><a class="nav-link" href="users.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-users"></use></svg>User Management</a></li>
-          <li><a class="nav-link" aria-current="page" href="access-check.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-access"></use></svg>Access Check</a></li>
+          <li><a class="nav-link" href="/index.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-dashboard"></use></svg>Dashboard</a></li>
+          <li><a class="nav-link" href="/login.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-login"></use></svg>Login</a></li>
+          <li><a class="nav-link" href="/signup.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-signup"></use></svg>Sign Up</a></li>
+          <li><a class="nav-link" href="/profile.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-profile"></use></svg>My Profile</a></li>
+          <li><a class="nav-link" href="/users.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-users"></use></svg>User Lookup</a></li>
+          <li><a class="nav-link" aria-current="page" href="/access-check.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-access"></use></svg>Access Check</a></li>
         </ul>
       </nav>
     </aside>
@@ -40,10 +42,12 @@
 
       <section class="page-content" aria-labelledby="page-title">
         <header class="page-intro">
-          <span class="page-icon" aria-hidden="true"><svg focusable="false"><use href="assets/icons.svg#icon-access"></use></svg></span>
+          <span class="page-icon" aria-hidden="true">
+            <svg focusable="false"><use href="assets/icons.svg#icon-access"></use></svg>
+          </span>
           <article>
             <h2 class="page-title" id="page-title">Role-Based Access Check</h2>
-            <p class="page-description">This page demonstrates how another microservice could ask User Access Service whether a role is allowed to perform an operation.</p>
+            <p class="page-description">This page calls the backend access validation endpoint.</p>
           </article>
         </header>
 
@@ -51,36 +55,32 @@
           <article class="card form-card">
             <header class="card-header">
               <h3 class="card-title">Check permission</h3>
-              <p class="card-description">Select a role and an operation to simulate an authorization decision.</p>
+              <p class="card-description">Enter a user ID and the role required by another service.</p>
             </header>
+
             <section class="card-body">
               <form id="accessCheckForm">
                 <fieldset>
                   <legend>Authorization request</legend>
+
                   <section class="form-grid">
-                    <p class="form-field">
-                      <label for="role">Role</label>
-                      <select class="input-field" id="role" name="role" required>
+                    <p class="form-field form-field-full">
+                      <label for="accessUserId">User ID</label>
+                      <input class="input-field" id="accessUserId" name="accessUserId" type="text" required>
+                    </p>
+
+                    <p class="form-field form-field-full">
+                      <label for="requiredRole">Required role</label>
+                      <select class="input-field" id="requiredRole" name="requiredRole" required>
                         <option value="VISITOR">Visitor</option>
                         <option value="PLANNER">Planner</option>
-                        <option value="WAREHOUSE_ASSISTANT">Warehouse Assistant</option>
+                        <option value="WAREHOUSE_STAFF">Warehouse Staff</option>
                         <option value="BARTENDER">Bartender</option>
-                        <option value="BOTTLE_DROP_STAFF">Bottle Drop Staff</option>
-                      </select>
-                    </p>
-                    <p class="form-field">
-                      <label for="operation">Operation</label>
-                      <select class="input-field" id="operation" name="operation" required>
-                        <option value="VIEW_OWN_PROFILE">View own profile</option>
-                        <option value="MANAGE_USERS">Manage users</option>
-                        <option value="ASSIGN_ROLES">Assign roles</option>
-                        <option value="ACCESS_WAREHOUSE_SERVICE">Access warehouse service</option>
-                        <option value="ACCESS_BAR_SERVICE">Access bar service</option>
-                        <option value="ACCESS_BOTTLE_DROP_SERVICE">Access bottle drop service</option>
                       </select>
                     </p>
                   </section>
                 </fieldset>
+
                 <menu class="form-actions">
                   <button class="btn-primary" type="submit">Check Access</button>
                 </menu>
@@ -91,12 +91,13 @@
           <article class="card">
             <header class="card-header">
               <h3 class="card-title">Decision result</h3>
-              <p class="card-description">The result appears here for screen readers and visual users.</p>
+              <p class="card-description">The backend response appears here.</p>
             </header>
+
             <section class="card-body">
               <output class="access-result" id="accessResult" aria-live="polite">
                 <strong class="badge badge-neutral">Waiting</strong>
-                <p>Select a role and operation, then run the check.</p>
+                <p>Enter a user ID and required role, then run the check.</p>
               </output>
             </section>
           </article>

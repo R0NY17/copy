@@ -3,17 +3,13 @@ package de.fhdo.bottledrop.useraccess.api;
 import de.fhdo.bottledrop.useraccess.api.dto.AccessDecisionResponse;
 import de.fhdo.bottledrop.useraccess.api.dto.AccessValidationRequest;
 import de.fhdo.bottledrop.useraccess.api.dto.AuthenticationResponse;
-import de.fhdo.bottledrop.useraccess.api.dto.ChangeRoleRequest;
-import de.fhdo.bottledrop.useraccess.api.dto.ChangeStatusRequest;
 import de.fhdo.bottledrop.useraccess.api.dto.LoginRequest;
 import de.fhdo.bottledrop.useraccess.api.dto.RegisterUserRequest;
 import de.fhdo.bottledrop.useraccess.api.dto.UserResponse;
 import de.fhdo.bottledrop.useraccess.application.service.AccessValidationService;
 import de.fhdo.bottledrop.useraccess.application.service.AuthenticationService;
-import de.fhdo.bottledrop.useraccess.application.service.InternalAdminAuthorizationService;
 import de.fhdo.bottledrop.useraccess.application.service.RegistrationService;
 import de.fhdo.bottledrop.useraccess.application.service.UserAccessQueryService;
-import de.fhdo.bottledrop.useraccess.application.service.UserManagementService;
 import de.fhdo.bottledrop.useraccess.domain.model.AccountStatus;
 import de.fhdo.bottledrop.useraccess.domain.model.Role;
 import org.springframework.http.ResponseEntity;
@@ -27,23 +23,17 @@ public class UserAccessController {
     private final AuthenticationService authenticationService;
     private final AccessValidationService accessValidationService;
     private final UserAccessQueryService userAccessQueryService;
-    private final UserManagementService userManagementService;
-    private final InternalAdminAuthorizationService internalAdminAuthorizationService;
 
     public UserAccessController(
             RegistrationService registrationService,
             AuthenticationService authenticationService,
             AccessValidationService accessValidationService,
-            UserAccessQueryService userAccessQueryService,
-            UserManagementService userManagementService,
-            InternalAdminAuthorizationService internalAdminAuthorizationService
+            UserAccessQueryService userAccessQueryService
     ) {
         this.registrationService = registrationService;
         this.authenticationService = authenticationService;
         this.accessValidationService = accessValidationService;
         this.userAccessQueryService = userAccessQueryService;
-        this.userManagementService = userManagementService;
-        this.internalAdminAuthorizationService = internalAdminAuthorizationService;
     }
 
     @PostMapping("/users")
@@ -52,7 +42,10 @@ public class UserAccessController {
                 registrationService.registerUser(
                         request.fullName(),
                         request.email(),
-                        request.password()
+                        request.password(),
+                        request.visitor(),
+                        request.requestedRole(),
+                        request.registrationCode()
                 )
         );
 
@@ -106,35 +99,5 @@ public class UserAccessController {
         return ResponseEntity.ok(
                 userAccessQueryService.getUserStatus(userId)
         );
-    }
-
-    @PutMapping("/internal/users/{userId}/role")
-    public ResponseEntity<UserResponse> changeUserRole(
-            @PathVariable String userId,
-            @RequestBody ChangeRoleRequest request,
-            @RequestHeader(value = "X-Internal-Admin-Key", required = false) String internalAdminKey
-    ) {
-        internalAdminAuthorizationService.requireInternalAdmin(internalAdminKey);
-
-        UserResponse response = UserResponse.from(
-                userManagementService.changeRole(userId, request.role())
-        );
-
-        return ResponseEntity.ok(response);
-    }
-
-    @PutMapping("/internal/users/{userId}/status")
-    public ResponseEntity<UserResponse> changeUserStatus(
-            @PathVariable String userId,
-            @RequestBody ChangeStatusRequest request,
-            @RequestHeader(value = "X-Internal-Admin-Key", required = false) String internalAdminKey
-    ) {
-        internalAdminAuthorizationService.requireInternalAdmin(internalAdminKey);
-
-        UserResponse response = UserResponse.from(
-                userManagementService.changeStatus(userId, request.accountStatus())
-        );
-
-        return ResponseEntity.ok(response);
     }
 }

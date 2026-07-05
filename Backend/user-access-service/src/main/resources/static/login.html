@@ -9,25 +9,27 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
+
 <body data-page="login">
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
   <section class="app-layout" aria-label="BottleDrop User Access Service layout">
     <aside class="sidebar" aria-label="Service sidebar">
       <header class="sidebar-header">
-        <a class="brand-link" href="index.html" aria-label="BottleDrop home">
+        <a class="brand-link" href="/index.html" aria-label="BottleDrop home">
           <img class="brand-logo" src="logo.png" alt="BottleDrop logo">
         </a>
       </header>
+
       <nav class="sidebar-nav" aria-label="User access navigation">
         <p class="nav-section-title">General</p>
         <ul class="nav-list">
-          <li><a class="nav-link" href="index.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-dashboard"></use></svg>Dashboard</a></li>
-          <li><a class="nav-link" aria-current="page" href="login.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-login"></use></svg>Login</a></li>
-          <li><a class="nav-link" href="signup.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-signup"></use></svg>Visitor Sign Up</a></li>
-          <li><a class="nav-link" href="profile.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-profile"></use></svg>My Profile</a></li>
-          <li><a class="nav-link" href="users.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-users"></use></svg>User Management</a></li>
-          <li><a class="nav-link" href="access-check.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-access"></use></svg>Access Check</a></li>
+          <li><a class="nav-link" href="/index.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-dashboard"></use></svg>Dashboard</a></li>
+          <li><a class="nav-link" aria-current="page" href="/login.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-login"></use></svg>Login</a></li>
+          <li><a class="nav-link" href="/signup.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-signup"></use></svg>Sign Up</a></li>
+          <li><a class="nav-link" href="/profile.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-profile"></use></svg>My Profile</a></li>
+          <li><a class="nav-link" href="/users.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-users"></use></svg>User Lookup</a></li>
+          <li><a class="nav-link" href="/access-check.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-access"></use></svg>Access Check</a></li>
         </ul>
       </nav>
     </aside>
@@ -40,54 +42,46 @@
 
       <section class="page-content" aria-labelledby="page-title">
         <header class="page-intro">
-          <span class="page-icon" aria-hidden="true"><svg focusable="false"><use href="assets/icons.svg#icon-login"></use></svg></span>
+          <span class="page-icon" aria-hidden="true">
+            <svg focusable="false"><use href="assets/icons.svg#icon-login"></use></svg>
+          </span>
           <article>
             <h2 class="page-title" id="page-title">Login</h2>
-            <p class="page-description">Use a demo account to show how the UI changes based on the logged-in user's role.</p>
+            <p class="page-description">Login uses email and password only. Access codes are required only during staff signup.</p>
           </article>
         </header>
 
         <article class="card form-card">
           <header class="card-header">
             <h3 class="card-title">Sign in to BottleDrop</h3>
-            <p class="card-description">For this static UI demo, password is not validated. The email selects a demo account.</p>
+            <p class="card-description">The backend validates the credentials and returns the user's role.</p>
           </header>
+
           <section class="card-body">
             <form id="loginForm">
               <fieldset>
                 <legend>Account credentials</legend>
+
                 <section class="form-grid">
                   <p class="form-field form-field-full">
                     <label for="email">Email address</label>
-                    <input class="input-field" id="email" name="email" type="email" value="priya.planner@bottledrop.local" autocomplete="email" required>
+                    <input class="input-field" id="email" name="email" type="email" value="planner1@bottledrop.local" autocomplete="email" required>
                   </p>
+
                   <p class="form-field form-field-full">
                     <label for="password">Password</label>
-                    <input class="input-field" id="password" name="password" type="password" value="demo-password" autocomplete="current-password" required>
+                    <input class="input-field" id="password" name="password" type="password" value="planner123" autocomplete="current-password" required>
                   </p>
                 </section>
               </fieldset>
+
               <menu class="form-actions">
                 <button class="btn-primary" type="submit">Login</button>
-                <a class="btn-secondary" href="profile.html">Open Profile</a>
+                <a class="btn-secondary" href="/signup.html">Create Account</a>
               </menu>
+
               <output class="status-message" id="loginMessage" aria-live="polite"></output>
             </form>
-          </section>
-        </article>
-
-        <article class="card form-card">
-          <header class="card-header">
-            <h3 class="card-title">Quick demo login</h3>
-            <p class="card-description">These buttons are useful during presentation.</p>
-          </header>
-          <section class="card-body">
-            <menu class="form-actions">
-              <button class="btn-secondary" type="button" data-demo-role="PLANNER">Planner</button>
-              <button class="btn-secondary" type="button" data-demo-role="VISITOR">Visitor</button>
-              <button class="btn-secondary" type="button" data-demo-role="BARTENDER">Bartender</button>
-              <button class="btn-secondary" type="button" data-demo-role="WAREHOUSE_ASSISTANT">Warehouse Assistant</button>
-            </menu>
           </section>
         </article>
       </section>

@@ -1,374 +1,505 @@
-const STORAGE_KEYS = {
-  users: 'bottledrop.userAccess.users',
-  currentUser: 'bottledrop.userAccess.currentUser'
+const API_BASE = "/api/user-access";
+
+const ROLE_LABELS = {
+  VISITOR: "Visitor",
+  PLANNER: "Planner",
+  BARTENDER: "Bartender",
+  WAREHOUSE_STAFF: "Warehouse Staff"
 };
 
-const ROLES = {
-  VISITOR: {
-    label: 'Visitor',
-    description: 'Can maintain a personal account and access visitor-facing platform features.',
-    permissions: ['View own profile', 'Update own contact details', 'Use visitor platform features']
-  },
-  PLANNER: {
-    label: 'Planner',
-    description: 'Can manage user accounts and assign platform roles for event operations.',
-    permissions: ['Create staff accounts', 'Assign roles', 'Activate or deactivate users', 'Access user management']
-  },
-  WAREHOUSE_ASSISTANT: {
-    label: 'Warehouse Assistant',
-    description: 'Can authenticate for warehouse-related tasks handled by the Warehouse & Supply service.',
-    permissions: ['Access warehouse service', 'View own profile', 'Update own contact details']
-  },
-  BARTENDER: {
-    label: 'Bartender',
-    description: 'Can authenticate for bar and sales tasks handled by the Bar & Sales service.',
-    permissions: ['Access bar service', 'View own profile', 'Update own contact details']
-  },
-  BOTTLE_DROP_STAFF: {
-    label: 'Bottle Drop Staff',
-    description: 'Can authenticate for empty bottle collection tasks handled by the Bottle Drop service.',
-    permissions: ['Access bottle drop service', 'View own profile', 'Update own contact details']
-  }
+const ROLE_DESCRIPTIONS = {
+  VISITOR: "Visitors can view their own profile and use visitor-facing platform features.",
+  PLANNER: "Planners can coordinate the event and access planning-related platform functions.",
+  BARTENDER: "Bartenders can access bar and sales related platform functions.",
+  WAREHOUSE_STAFF: "Warehouse staff can access warehouse and supply related platform functions."
 };
 
-const DEFAULT_USERS = [
-  {
-    id: 'U-1001',
-    fullName: 'Priya Mehta',
-    email: 'priya.planner@bottledrop.local',
-    role: 'PLANNER',
-    status: 'ACTIVE',
-    phone: '+49 170 100 100',
-    createdAt: '2026-06-20'
-  },
-  {
-    id: 'U-1002',
-    fullName: 'Anjali Visitor',
-    email: 'visitor@bottledrop.local',
-    role: 'VISITOR',
-    status: 'ACTIVE',
-    phone: '+49 170 200 200',
-    createdAt: '2026-06-22'
-  },
-  {
-    id: 'U-1003',
-    fullName: 'Max Keller',
-    email: 'max.bartender@bottledrop.local',
-    role: 'BARTENDER',
-    status: 'ACTIVE',
-    phone: '+49 170 300 300',
-    createdAt: '2026-06-24'
-  },
-  {
-    id: 'U-1004',
-    fullName: 'Lena Weiss',
-    email: 'lena.warehouse@bottledrop.local',
-    role: 'WAREHOUSE_ASSISTANT',
-    status: 'INACTIVE',
-    phone: '+49 170 400 400',
-    createdAt: '2026-06-25'
-  }
-];
+const ROLE_PERMISSIONS = {
+  VISITOR: [
+    "View own profile",
+    "Use visitor-facing platform features"
+  ],
+  PLANNER: [
+    "Access planning functions",
+    "Coordinate platform setup",
+    "Validate access for operational workflows"
+  ],
+  BARTENDER: [
+    "Access bar service",
+    "Work with bar and sales operations"
+  ],
+  WAREHOUSE_STAFF: [
+    "Access warehouse service",
+    "Work with warehouse and supply operations"
+  ]
+};
 
-function loadUsers() {
-  const storedUsers = localStorage.getItem(STORAGE_KEYS.users);
-  if (!storedUsers) {
-    localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(DEFAULT_USERS));
-    return DEFAULT_USERS;
-  }
-  return JSON.parse(storedUsers);
-}
-
-function saveUsers(users) {
-  localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(users));
-}
+document.addEventListener("DOMContentLoaded", () => {
+  updateCurrentUserBanner();
+  initializeSignupPage();
+  initializeLoginPage();
+  initializeAccessCheckPage();
+  initializeUserLookupPage();
+  initializeProfilePage();
+  initializeDashboardPage();
+});
 
 function getCurrentUser() {
-  const storedUser = localStorage.getItem(STORAGE_KEYS.currentUser);
-  if (storedUser) {
-    return JSON.parse(storedUser);
+  const rawUser = localStorage.getItem("bottledrop.currentUser");
+
+  if (!rawUser) {
+    return null;
   }
-  const planner = loadUsers().find((user) => user.role === 'PLANNER');
-  localStorage.setItem(STORAGE_KEYS.currentUser, JSON.stringify(planner));
-  return planner;
+
+  try {
+    return JSON.parse(rawUser);
+  } catch {
+    localStorage.removeItem("bottledrop.currentUser");
+    return null;
+  }
 }
 
 function setCurrentUser(user) {
-  localStorage.setItem(STORAGE_KEYS.currentUser, JSON.stringify(user));
+  localStorage.setItem("bottledrop.currentUser", JSON.stringify(user));
+  rememberRecentUser(user);
+  updateCurrentUserBanner();
 }
 
-function getRoleLabel(role) {
-  return ROLES[role]?.label || role;
-}
-
-function getStatusBadge(status) {
-  return status === 'ACTIVE'
-    ? '<span class="badge badge-success">Active</span>'
-    : '<span class="badge badge-warning">Inactive</span>';
-}
-
-function getRoleBadge(role) {
-  return `<span class="badge badge-neutral">${getRoleLabel(role)}</span>`;
-}
-
-function setMessage(elementId, message, state = '') {
-  const messageElement = document.getElementById(elementId);
-  if (!messageElement) return;
-  messageElement.textContent = message;
-  messageElement.dataset.state = state;
-}
-
-function generateUserId() {
-  const number = Math.floor(1000 + Math.random() * 9000);
-  return `U-${number}`;
-}
-
-function getToday() {
-  return new Date().toISOString().slice(0, 10);
-}
-
-function getQueryParam(name) {
-  return new URLSearchParams(window.location.search).get(name);
-}
-
-function protectPlannerPage() {
-  const currentUser = getCurrentUser();
-  if (currentUser.role !== 'PLANNER') {
-    window.location.href = 'access-denied.html';
-    return false;
+function rememberRecentUser(user) {
+  if (!user || !user.userId) {
+    return;
   }
-  return true;
+
+  const recentUsers = getRecentUsers();
+  const filteredUsers = recentUsers.filter(existingUser => existingUser.userId !== user.userId);
+  filteredUsers.unshift(user);
+
+  localStorage.setItem("bottledrop.recentUsers", JSON.stringify(filteredUsers.slice(0, 8)));
 }
 
-function setupDashboard() {
-  const users = loadUsers();
+function getRecentUsers() {
+  const rawUsers = localStorage.getItem("bottledrop.recentUsers");
+
+  if (!rawUsers) {
+    return [];
+  }
+
+  try {
+    return JSON.parse(rawUsers);
+  } catch {
+    localStorage.removeItem("bottledrop.recentUsers");
+    return [];
+  }
+}
+
+function updateCurrentUserBanner() {
+  const banner = document.getElementById("currentUserBanner");
+
+  if (!banner) {
+    return;
+  }
+
   const currentUser = getCurrentUser();
-  const activeUsers = users.filter((user) => user.status === 'ACTIVE').length;
-  const staffUsers = users.filter((user) => user.role !== 'VISITOR').length;
 
-  document.getElementById('totalUsers').textContent = users.length;
-  document.getElementById('activeUsers').textContent = activeUsers;
-  document.getElementById('staffUsers').textContent = staffUsers;
-  document.getElementById('currentRole').textContent = getRoleLabel(currentUser.role);
+  if (!currentUser) {
+    banner.textContent = "No user logged in";
+    return;
+  }
 
-  const recentList = document.getElementById('recentUsers');
-  recentList.innerHTML = users.slice(-4).reverse().map((user) => `
-    <li>
-      <span class="user-name">${user.fullName}</span>
-      <span class="user-email">${user.email} · ${getRoleLabel(user.role)} · ${user.status}</span>
-    </li>
-  `).join('');
+  banner.textContent = `${currentUser.fullName || currentUser.email} · ${formatRole(currentUser.role)}`;
 }
 
-function setupSignup() {
-  const form = document.getElementById('signupForm');
-  form.addEventListener('submit', (event) => {
+function formatRole(role) {
+  return ROLE_LABELS[role] || role || "-";
+}
+
+function formatStatus(status) {
+  return status || "-";
+}
+
+function setOutput(element, data) {
+  if (!element) {
+    return;
+  }
+
+  if (typeof data === "string") {
+    element.textContent = data;
+    return;
+  }
+
+  element.textContent = JSON.stringify(data, null, 2);
+}
+
+function showMessage(elementId, message, isError = false) {
+  const element = document.getElementById(elementId);
+
+  if (!element) {
+    return;
+  }
+
+  element.textContent = message;
+  element.classList.toggle("error", isError);
+}
+
+async function readResponse(response) {
+  const contentType = response.headers.get("content-type");
+
+  if (contentType && contentType.includes("application/json")) {
+    return response.json();
+  }
+
+  return response.text();
+}
+
+async function apiGet(path) {
+  const response = await fetch(`${API_BASE}${path}`);
+  const data = await readResponse(response);
+
+  if (!response.ok) {
+    throw new Error(extractErrorMessage(data));
+  }
+
+  return data;
+}
+
+async function apiSend(path, method, body) {
+  const response = await fetch(`${API_BASE}${path}`, {
+    method,
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(body)
+  });
+
+  const data = await readResponse(response);
+
+  if (!response.ok) {
+    throw new Error(extractErrorMessage(data));
+  }
+
+  return data;
+}
+
+function extractErrorMessage(data) {
+  if (!data) {
+    return "Request failed.";
+  }
+
+  if (typeof data === "string") {
+    return data;
+  }
+
+  return data.message || data.error || JSON.stringify(data);
+}
+
+function initializeSignupPage() {
+  const form = document.getElementById("signupForm");
+
+  if (!form) {
+    return;
+  }
+
+  const visitorSelect = document.getElementById("visitor");
+  const staffFields = document.getElementById("staffSignupFields");
+  const registrationCodeInput = document.getElementById("registrationCode");
+  const requestedRoleSelect = document.getElementById("requestedRole");
+
+  function updateStaffFields() {
+    const isVisitor = visitorSelect.value === "true";
+
+    staffFields.hidden = isVisitor;
+    staffFields.setAttribute("aria-hidden", String(isVisitor));
+
+    registrationCodeInput.required = !isVisitor;
+    requestedRoleSelect.required = !isVisitor;
+  }
+
+  visitorSelect.addEventListener("change", updateStaffFields);
+  updateStaffFields();
+
+  form.addEventListener("submit", async event => {
     event.preventDefault();
-    const formData = new FormData(form);
-    const password = formData.get('password');
-    const confirmPassword = formData.get('confirmPassword');
+
+    const password = document.getElementById("password").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
 
     if (password !== confirmPassword) {
-      setMessage('signupMessage', 'Password and confirmation password do not match.', 'error');
+      showMessage("signupMessage", "Passwords do not match.", true);
       return;
     }
 
-    const users = loadUsers();
-    const email = formData.get('email').trim().toLowerCase();
+    const isVisitor = visitorSelect.value === "true";
 
-    if (users.some((user) => user.email.toLowerCase() === email)) {
-      setMessage('signupMessage', 'An account with this email already exists.', 'error');
-      return;
-    }
-
-    const newUser = {
-      id: generateUserId(),
-      fullName: formData.get('fullName').trim(),
-      email,
-      phone: formData.get('phone').trim(),
-      role: 'VISITOR',
-      status: 'ACTIVE',
-      createdAt: getToday()
+    const requestBody = {
+      fullName: document.getElementById("fullName").value,
+      email: document.getElementById("email").value,
+      password,
+      visitor: isVisitor
     };
 
-    users.push(newUser);
-    saveUsers(users);
-    setCurrentUser(newUser);
-    setMessage('signupMessage', 'Visitor account created. You can open My Profile now.', 'success');
-    form.reset();
-  });
-}
-
-function setupLogin() {
-  const form = document.getElementById('loginForm');
-  const demoButtons = document.querySelectorAll('[data-demo-role]');
-
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const formData = new FormData(form);
-    const email = formData.get('email').trim().toLowerCase();
-    const user = loadUsers().find((candidate) => candidate.email.toLowerCase() === email);
-
-    if (!user) {
-      setMessage('loginMessage', 'No demo account found for this email.', 'error');
-      return;
+    if (!isVisitor) {
+      requestBody.requestedRole = requestedRoleSelect.value;
+      requestBody.registrationCode = registrationCodeInput.value;
     }
 
-    if (user.status !== 'ACTIVE') {
-      setMessage('loginMessage', 'This account is inactive. A planner must reactivate it first.', 'error');
-      return;
-    }
+    try {
+      const createdUser = await apiSend("/users", "POST", requestBody);
+      setCurrentUser(createdUser);
 
-    setCurrentUser(user);
-    setMessage('loginMessage', `Logged in as ${user.fullName}. Open My Profile to continue.`, 'success');
-  });
+      showMessage(
+        "signupMessage",
+        `Account created successfully. Assigned role: ${formatRole(createdUser.role)}. User ID: ${createdUser.userId}`,
+        false
+      );
 
-  demoButtons.forEach((button) => {
-    button.addEventListener('click', () => {
-      const role = button.dataset.demoRole;
-      const user = loadUsers().find((candidate) => candidate.role === role && candidate.status === 'ACTIVE');
-      if (!user) {
-        setMessage('loginMessage', `No active demo user found for ${getRoleLabel(role)}.`, 'error');
-        return;
+      const accessUserId = document.getElementById("accessUserId");
+
+      if (accessUserId) {
+        accessUserId.value = createdUser.userId;
       }
-      setCurrentUser(user);
-      setMessage('loginMessage', `Demo login successful: ${user.fullName}.`, 'success');
-    });
+    } catch (error) {
+      showMessage("signupMessage", `Signup failed: ${error.message}`, true);
+    }
   });
 }
 
-function setupProfile() {
-  const user = getCurrentUser();
-  const roleInfo = ROLES[user.role];
+function initializeLoginPage() {
+  const form = document.getElementById("loginForm");
 
-  document.getElementById('profileName').textContent = user.fullName;
-  document.getElementById('profileEmail').textContent = user.email;
-  document.getElementById('profileRole').innerHTML = getRoleBadge(user.role);
-  document.getElementById('profileStatus').innerHTML = getStatusBadge(user.status);
-  document.getElementById('profileId').textContent = user.id;
-  document.getElementById('profilePhone').textContent = user.phone || 'Not provided';
-  document.getElementById('profileCreatedAt').textContent = user.createdAt;
-  document.getElementById('roleDescription').textContent = roleInfo.description;
-
-  document.getElementById('permissionList').innerHTML = roleInfo.permissions.map((permission) => `
-    <li>${permission}</li>
-  `).join('');
-}
-
-function setupUsersPage() {
-  if (!protectPlannerPage()) return;
-  const users = loadUsers();
-  const tableBody = document.getElementById('usersTableBody');
-
-  tableBody.innerHTML = users.map((user) => `
-    <tr>
-      <td>
-        <span class="user-name">${user.fullName}</span>
-        <span class="user-email">${user.email}</span>
-      </td>
-      <td>${getRoleBadge(user.role)}</td>
-      <td>${getStatusBadge(user.status)}</td>
-      <td>${user.createdAt}</td>
-      <td>
-        <menu class="table-actions">
-          <a class="btn-secondary" href="user-form.html?id=${encodeURIComponent(user.id)}">Edit</a>
-          <button class="btn-danger" type="button" data-delete-user="${user.id}">Delete</button>
-        </menu>
-      </td>
-    </tr>
-  `).join('');
-
-  document.querySelectorAll('[data-delete-user]').forEach((button) => {
-    button.addEventListener('click', () => {
-      const userId = button.dataset.deleteUser;
-      const remainingUsers = loadUsers().filter((user) => user.id !== userId);
-      saveUsers(remainingUsers);
-      setupUsersPage();
-    });
-  });
-}
-
-function setupUserForm() {
-  if (!protectPlannerPage()) return;
-  const form = document.getElementById('userForm');
-  const userId = getQueryParam('id');
-  const users = loadUsers();
-  const existingUser = users.find((user) => user.id === userId);
-
-  if (existingUser) {
-    document.getElementById('formTitle').textContent = 'Edit User Account';
-    document.getElementById('fullName').value = existingUser.fullName;
-    document.getElementById('email').value = existingUser.email;
-    document.getElementById('phone').value = existingUser.phone || '';
-    document.getElementById('role').value = existingUser.role;
-    document.getElementById('status').value = existingUser.status;
+  if (!form) {
+    return;
   }
 
-  form.addEventListener('submit', (event) => {
+  document.querySelectorAll("[data-demo-email]").forEach(button => {
+    button.addEventListener("click", () => {
+      document.getElementById("email").value = button.dataset.demoEmail;
+      document.getElementById("password").value = button.dataset.demoPassword;
+    });
+  });
+
+  form.addEventListener("submit", async event => {
     event.preventDefault();
-    const formData = new FormData(form);
-    const submittedUser = {
-      id: existingUser?.id || generateUserId(),
-      fullName: formData.get('fullName').trim(),
-      email: formData.get('email').trim().toLowerCase(),
-      phone: formData.get('phone').trim(),
-      role: formData.get('role'),
-      status: formData.get('status'),
-      createdAt: existingUser?.createdAt || getToday()
+
+    const requestBody = {
+      email: document.getElementById("email").value,
+      password: document.getElementById("password").value
     };
 
-    const updatedUsers = existingUser
-      ? users.map((user) => user.id === existingUser.id ? submittedUser : user)
-      : [...users, submittedUser];
+    try {
+      const loginResult = await apiSend("/login", "POST", requestBody);
 
-    saveUsers(updatedUsers);
-    setMessage('userFormMessage', 'User account saved successfully.', 'success');
+      if (!loginResult.authenticated) {
+        showMessage("loginMessage", loginResult.message || "Login failed.", true);
+        return;
+      }
+
+      setCurrentUser(loginResult);
+
+      showMessage(
+        "loginMessage",
+        `Login successful. Role: ${formatRole(loginResult.role)}. User ID: ${loginResult.userId}`,
+        false
+      );
+    } catch (error) {
+      showMessage("loginMessage", `Login failed: ${error.message}`, true);
+    }
   });
 }
 
-function setupAccessCheck() {
-  const form = document.getElementById('accessCheckForm');
-  const result = document.getElementById('accessResult');
+function initializeAccessCheckPage() {
+  const form = document.getElementById("accessCheckForm");
 
-  form.addEventListener('submit', (event) => {
+  if (!form) {
+    return;
+  }
+
+  const currentUser = getCurrentUser();
+  const accessUserIdInput = document.getElementById("accessUserId");
+
+  if (currentUser && currentUser.userId && accessUserIdInput) {
+    accessUserIdInput.value = currentUser.userId;
+  }
+
+  form.addEventListener("submit", async event => {
     event.preventDefault();
-    const formData = new FormData(form);
-    const role = formData.get('role');
-    const operation = formData.get('operation');
 
-    const allowedOperations = {
-      VISITOR: ['VIEW_OWN_PROFILE'],
-      PLANNER: ['VIEW_OWN_PROFILE', 'MANAGE_USERS', 'ASSIGN_ROLES', 'ACCESS_WAREHOUSE_SERVICE', 'ACCESS_BAR_SERVICE', 'ACCESS_BOTTLE_DROP_SERVICE'],
-      WAREHOUSE_ASSISTANT: ['VIEW_OWN_PROFILE', 'ACCESS_WAREHOUSE_SERVICE'],
-      BARTENDER: ['VIEW_OWN_PROFILE', 'ACCESS_BAR_SERVICE'],
-      BOTTLE_DROP_STAFF: ['VIEW_OWN_PROFILE', 'ACCESS_BOTTLE_DROP_SERVICE']
+    const requestBody = {
+      userId: document.getElementById("accessUserId").value,
+      requiredRole: document.getElementById("requiredRole").value
     };
 
-    const isAllowed = allowedOperations[role].includes(operation);
-    result.innerHTML = isAllowed
-      ? `<strong class="badge badge-success">Access granted</strong><p>${getRoleLabel(role)} may perform ${operation.replaceAll('_', ' ').toLowerCase()}.</p>`
-      : `<strong class="badge badge-danger">Access denied</strong><p>${getRoleLabel(role)} may not perform ${operation.replaceAll('_', ' ').toLowerCase()}.</p>`;
+    try {
+      const decision = await apiSend("/access/validate", "POST", requestBody);
+      renderAccessDecision(decision);
+    } catch (error) {
+      const result = document.getElementById("accessResult");
+      setOutput(result, `Access check failed: ${error.message}`);
+    }
   });
 }
 
-function setupCurrentUserBanner() {
-  const banner = document.getElementById('currentUserBanner');
-  if (!banner) return;
-  const user = getCurrentUser();
-  banner.textContent = `${user.fullName} · ${getRoleLabel(user.role)}`;
+function renderAccessDecision(decision) {
+  const result = document.getElementById("accessResult");
+
+  if (!result) {
+    return;
+  }
+
+  const allowedText = decision.allowed ? "Access granted" : "Access denied";
+  const roleText = formatRole(decision.actualRole || decision.role);
+  const requiredRoleText = formatRole(decision.requiredRole);
+
+  result.innerHTML = `
+    <strong class="badge ${decision.allowed ? "badge-success" : "badge-danger"}">${allowedText}</strong>
+    <p><strong>User ID:</strong> ${decision.userId || "-"}</p>
+    <p><strong>Actual role:</strong> ${roleText}</p>
+    <p><strong>Required role:</strong> ${requiredRoleText}</p>
+    <p><strong>Status:</strong> ${formatStatus(decision.accountStatus)}</p>
+    <p><strong>Reason:</strong> ${decision.reason || "-"}</p>
+  `;
 }
 
-function setupPage() {
-  setupCurrentUserBanner();
-  const page = document.body.dataset.page;
+function initializeUserLookupPage() {
+  const form = document.getElementById("lookupUserForm");
 
-  if (page === 'dashboard') setupDashboard();
-  if (page === 'signup') setupSignup();
-  if (page === 'login') setupLogin();
-  if (page === 'profile') setupProfile();
-  if (page === 'users') setupUsersPage();
-  if (page === 'user-form') setupUserForm();
-  if (page === 'access-check') setupAccessCheck();
+  if (!form) {
+    return;
+  }
+
+  const currentUser = getCurrentUser();
+  const lookupInput = document.getElementById("lookupUserId");
+
+  if (currentUser && currentUser.userId && lookupInput) {
+    lookupInput.value = currentUser.userId;
+  }
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const userId = document.getElementById("lookupUserId").value;
+
+    try {
+      const user = await apiGet(`/users/${userId}`);
+      rememberRecentUser(user);
+      renderUserLookup(user);
+    } catch (error) {
+      setOutput(document.getElementById("userLookupResult"), `User lookup failed: ${error.message}`);
+    }
+  });
 }
 
-document.addEventListener('DOMContentLoaded', setupPage);
+function renderUserLookup(user) {
+  const result = document.getElementById("userLookupResult");
+
+  if (!result) {
+    return;
+  }
+
+  result.innerHTML = `
+    <strong class="badge badge-neutral">User found</strong>
+    <p><strong>User ID:</strong> ${user.userId || "-"}</p>
+    <p><strong>Name:</strong> ${user.fullName || "-"}</p>
+    <p><strong>Email:</strong> ${user.email || "-"}</p>
+    <p><strong>Role:</strong> ${formatRole(user.role)}</p>
+    <p><strong>Status:</strong> ${formatStatus(user.accountStatus)}</p>
+    <p><strong>Created at:</strong> ${user.createdAt || "-"}</p>
+  `;
+}
+
+function initializeProfilePage() {
+  if (!document.body.matches("[data-page='profile']")) {
+    return;
+  }
+
+  const currentUser = getCurrentUser();
+
+  if (!currentUser) {
+    setText("profileName", "No user logged in");
+    setText("profileEmail", "Please login first.");
+    setText("profileId", "-");
+    setText("profileRole", "-");
+    setText("profileStatus", "-");
+    setText("profilePhone", "-");
+    setText("profileCreatedAt", "-");
+    setText("roleDescription", "No active user session.");
+    renderPermissions([]);
+    return;
+  }
+
+  setText("profileName", currentUser.fullName || "User");
+  setText("profileEmail", currentUser.email || "-");
+  setText("profileId", currentUser.userId || "-");
+  setText("profileRole", formatRole(currentUser.role));
+  setText("profileStatus", formatStatus(currentUser.accountStatus));
+  setText("profilePhone", "-");
+  setText("profileCreatedAt", currentUser.createdAt || "-");
+  setText("roleDescription", ROLE_DESCRIPTIONS[currentUser.role] || "Role description unavailable.");
+
+  renderPermissions(ROLE_PERMISSIONS[currentUser.role] || []);
+}
+
+function renderPermissions(permissions) {
+  const list = document.getElementById("permissionList");
+
+  if (!list) {
+    return;
+  }
+
+  list.innerHTML = "";
+
+  if (permissions.length === 0) {
+    const item = document.createElement("li");
+    item.textContent = "No permissions available.";
+    list.appendChild(item);
+    return;
+  }
+
+  permissions.forEach(permission => {
+    const item = document.createElement("li");
+    item.textContent = permission;
+    list.appendChild(item);
+  });
+}
+
+function initializeDashboardPage() {
+  if (!document.body.matches("[data-page='dashboard']")) {
+    return;
+  }
+
+  const recentUsers = getRecentUsers();
+  const currentUser = getCurrentUser();
+
+  setText("totalUsers", String(recentUsers.length));
+  setText("activeUsers", String(recentUsers.filter(user => user.accountStatus === "ACTIVE").length));
+  setText("staffUsers", String(recentUsers.filter(user => user.role && user.role !== "VISITOR").length));
+  setText("currentRole", currentUser ? formatRole(currentUser.role) : "-");
+
+  const recentUsersList = document.getElementById("recentUsers");
+
+  if (!recentUsersList) {
+    return;
+  }
+
+  recentUsersList.innerHTML = "";
+
+  if (recentUsers.length === 0) {
+    const item = document.createElement("li");
+    item.textContent = "No recent accounts yet. Create one from the signup page.";
+    recentUsersList.appendChild(item);
+    return;
+  }
+
+  recentUsers.forEach(user => {
+    const item = document.createElement("li");
+    item.textContent = `${user.fullName || user.email} — ${formatRole(user.role)} — ${user.userId}`;
+    recentUsersList.appendChild(item);
+  });
+}
+
+function setText(id, value) {
+  const element = document.getElementById(id);
+
+  if (element) {
+    element.textContent = value;
+  }
+}
