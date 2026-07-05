@@ -331,11 +331,17 @@ Possible status values:
 
 This subsection refines the bounded contexts using Domain-Driven Design (DDD) tactical design building blocks (Entities, Value Objects, Aggregates, Repositories, Services, and Factories).
 
-#### Bar & Sales Context
+#### User & Access
+![User & Design](assignments/assignment-04/user-access-service.png)
+
+#### Bar & Sales
 ![Bar & Sales Tactical Design](assignments/assignment-04/bar-sales-tactical-design.png)
 
-### Bottle Drop & Empties
+#### Bottle Drop & Empties
 ![Bottle drop & empties Tactical Design](assignments/assignment-04/bottle-drop-empties-tactical-design.png)
+
+#### Warehouse & Supply 
+![Warehouse & Supply Design](assignments/assignment-04/warehouse-access-service.png)
 
 ---
 
