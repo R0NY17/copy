@@ -193,3 +193,64 @@ Main domain concepts:
 - `EmptiesTransfer`
 
 ---
+
+## Running the Project (After Assignment 5 Part 2)
+
+Now that the system has been migrated to a fully distributed microservices architecture (including centralized configuration and service discovery), you must start the services in a specific order.
+
+### 1. Prerequisites
+Ensure you have **Java 21** and **Maven** installed.
+
+### 2. Startup Order
+Open a separate terminal for each service and start them in the following sequence. Wait for each service to fully boot up before starting the next one.
+
+1. **Config Server** (Provides centralized configuration to all other services)
+   ```bash
+   cd Backend/config-server
+   mvn spring-boot:run
+   ```
+   *Runs on port 8888.*
+
+2. **Eureka Server** (Service Registry for dynamic discovery)
+   ```bash
+   cd Backend/eureka-server
+   mvn spring-boot:run
+   ```
+   *Runs on port 8761. You can visit `http://localhost:8761` to view the registry.*
+
+3. **Core Microservices** (These can be started in any order after Config & Eureka are running)
+   
+   **User Access Service**
+   ```bash
+   cd Backend/user-access-service
+   mvn spring-boot:run
+   ```
+   *Runs on port 8081.*
+
+   **Warehouse Supply Service**
+   ```bash
+   cd Backend/warehouse-supply-service
+   mvn spring-boot:run
+   ```
+   *Runs on port 8082.*
+
+   **Bar Sales Service**
+   ```bash
+   cd Backend/bar-sales-service
+   mvn spring-boot:run
+   ```
+   *Runs on port 8080.*
+
+   **Bottle Drop Empties Service**
+   ```bash
+   cd Backend/bottle-drop-empties-service
+   mvn spring-boot:run
+   ```
+   *Runs on port 8083.*
+
+### 3. Accessing the UIs
+Once all services are running and successfully registered in Eureka, you can access the respective UIs in your browser:
+- **User Access UI**: `http://localhost:8081`
+- **Warehouse UI**: `http://localhost:8082`
+- **Bar UI**: `http://localhost:8080`
+- **Empties UI**: `http://localhost:8083`
