@@ -67,6 +67,10 @@ public class WarehouseService {
         Warehouse warehouse = warehouseRepository.findById(warehouseId)
                 .orElseThrow(() -> new IllegalArgumentException("Warehouse not found"));
 
+        if (warehouse.getEmptyBottleStock() + quantity > warehouse.getEmptyBottleCapacity()) {
+            throw new IllegalStateException("Empty bottle capacity exceeded");
+        }
+
         warehouse.increaseEmptyBottleStock(quantity);
         EmptiesTransfer transfer = new EmptiesTransfer(sourceBottleDropPointId, quantity);
         warehouse.addEmptiesTransfer(transfer);
@@ -102,15 +106,16 @@ public class WarehouseService {
             .findByWarehouse_IdAndBeverageTypeId(warehouseId, request.getBeverageTypeId())
                 .orElseThrow(() -> new IllegalArgumentException("No warehouse stock for beverage type"));
 
-        if (stockItem.getQuantity() < request.getRequestedQuantity()) {
+        int fulfilledQuantity = Math.min(stockItem.getQuantity(), request.getRequestedQuantity());
+        if (fulfilledQuantity <= 0) {
             request.reject();
             return refillRequestRepository.save(request);
         }
 
-        stockItem.decreaseQuantity(request.getRequestedQuantity());
-        request.approve(request.getRequestedQuantity());
+        stockItem.decreaseQuantity(fulfilledQuantity);
+        request.approve(fulfilledQuantity);
 
-        SupplyDispatch dispatch = new SupplyDispatch(request.getBarId(), request.getBeverageTypeId(), request.getRequestedQuantity());
+        SupplyDispatch dispatch = new SupplyDispatch(request.getBarId(), request.getBeverageTypeId(), fulfilledQuantity);
         dispatch.setRefillRequestId(request.getId());
         dispatch.setStatus(SupplyDispatch.Status.SENT);
         warehouse.addSupplyDispatch(dispatch);

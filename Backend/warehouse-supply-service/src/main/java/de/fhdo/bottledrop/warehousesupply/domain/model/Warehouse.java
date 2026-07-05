@@ -8,6 +8,8 @@ import java.util.List;
 @Entity
 public class Warehouse {
 
+    private static final int DEFAULT_EMPTY_BOTTLE_CAPACITY = 1000;
+
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private String id;
@@ -16,6 +18,7 @@ public class Warehouse {
     private String location;
 
     private int emptyBottleStock;
+    private int emptyBottleCapacity = DEFAULT_EMPTY_BOTTLE_CAPACITY;
 
     @OneToMany(mappedBy = "warehouse", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<WarehouseStockItem> stockItems = new ArrayList<>();
@@ -57,6 +60,14 @@ public class Warehouse {
     }
 
     public void increaseEmptyBottleStock(int quantity) {
+        if (quantity < 0) {
+            throw new IllegalArgumentException("Quantity must not be negative.");
+        }
+
+        if (emptyBottleStock + quantity > emptyBottleCapacity) {
+            throw new IllegalStateException("Empty bottle capacity exceeded.");
+        }
+
         this.emptyBottleStock += quantity;
     }
 
@@ -90,6 +101,14 @@ public class Warehouse {
 
     public void setEmptyBottleStock(int emptyBottleStock) {
         this.emptyBottleStock = emptyBottleStock;
+    }
+
+    public int getEmptyBottleCapacity() {
+        return emptyBottleCapacity;
+    }
+
+    public void setEmptyBottleCapacity(int emptyBottleCapacity) {
+        this.emptyBottleCapacity = emptyBottleCapacity;
     }
 
     public List<WarehouseStockItem> getStockItems() {
