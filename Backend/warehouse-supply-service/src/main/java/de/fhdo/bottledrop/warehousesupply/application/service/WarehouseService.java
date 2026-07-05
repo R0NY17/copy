@@ -14,8 +14,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.RestTemplate;
 
 import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
 
 @Service
 public class WarehouseService {
@@ -25,6 +28,7 @@ public class WarehouseService {
     @Autowired private RefillRequestRepository refillRequestRepository;
     @Autowired private SupplyDispatchRepository supplyDispatchRepository;
     @Autowired private EmptiesTransferRepository emptiesTransferRepository;
+    @Autowired private RestTemplate restTemplate;
 
     @Transactional
     public Warehouse createWarehouse(String name, String location) {
@@ -54,7 +58,6 @@ public class WarehouseService {
                 });
 
         stockItem.increaseQuantity(quantity);
-        warehouseRepository.save(warehouse);
         return warehouseStockItemRepository.save(stockItem);
     }
 
@@ -75,7 +78,6 @@ public class WarehouseService {
         EmptiesTransfer transfer = new EmptiesTransfer(sourceBottleDropPointId, quantity);
         warehouse.addEmptiesTransfer(transfer);
 
-        warehouseRepository.save(warehouse);
         return emptiesTransferRepository.save(transfer);
     }
 
@@ -90,7 +92,6 @@ public class WarehouseService {
 
         RefillRequest request = new RefillRequest(barId, beverageTypeId, requestedQuantity);
         warehouse.addRefillRequest(request);
-        warehouseRepository.save(warehouse);
         return refillRequestRepository.save(request);
     }
 
@@ -120,9 +121,20 @@ public class WarehouseService {
         dispatch.setStatus(SupplyDispatch.Status.SENT);
         warehouse.addSupplyDispatch(dispatch);
 
-        warehouseRepository.save(warehouse);
         warehouseStockItemRepository.save(stockItem);
         supplyDispatchRepository.save(dispatch);
+        
+        // Notify the Bar Sales Service that the stock has been received
+        try {
+            String url = "http://bar-sales-service/api/bars/" + request.getBarId() + "/stock/receive";
+            Map<String, Object> payload = new HashMap<>();
+            payload.put("beverageTypeId", request.getBeverageTypeId());
+            payload.put("quantity", fulfilledQuantity);
+            restTemplate.postForEntity(url, payload, String.class);
+        } catch (Exception e) {
+            System.err.println("Failed to notify bar sales service of delivery: " + e.getMessage());
+        }
+
         return refillRequestRepository.save(request);
     }
 

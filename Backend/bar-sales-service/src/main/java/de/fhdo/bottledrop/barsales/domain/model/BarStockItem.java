@@ -13,6 +13,7 @@ public class BarStockItem {
     private String beverageTypeId;
     private int quantity;
     private int refillThreshold;
+    private int maxCapacity;
 
     @ManyToOne
     @JoinColumn(name = "bar_id")
@@ -21,10 +22,11 @@ public class BarStockItem {
 
     public BarStockItem() {}
 
-    public BarStockItem(String beverageTypeId, int quantity, int refillThreshold) {
+    public BarStockItem(String beverageTypeId, int quantity, int refillThreshold, int maxCapacity) {
         this.beverageTypeId = beverageTypeId;
         this.quantity = quantity;
         this.refillThreshold = refillThreshold;
+        this.maxCapacity = maxCapacity;
     }
 
     public void reduceQuantity(int amount) {
@@ -63,6 +65,13 @@ public class BarStockItem {
 
     public void setRefillThreshold(int refillThreshold) {
         this.refillThreshold = refillThreshold;
+    }
+    public int getMaxCapacity() {
+        return maxCapacity;
+    }
+
+    public void setMaxCapacity(int maxCapacity) {
+        this.maxCapacity = maxCapacity;
     }
     public Bar getBar() {
         return bar;
