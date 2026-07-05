@@ -29,7 +29,15 @@ public class AuthController {
 
     @PostMapping("/register")
     public ResponseEntity<UserResponse> register(@RequestBody RegisterUserRequest request) {
-        UserResponse response = userAccessClient.registerUser(request);
+        RegisterUserRequest visitorRequest = new RegisterUserRequest(
+                request.fullName(),
+                request.email(),
+                request.password(),
+                true,
+                "VISITOR",
+                request.registrationCode()
+        );
+        UserResponse response = userAccessClient.registerUser(visitorRequest);
         return ResponseEntity.ok(response);
     }
 }
