@@ -2,7 +2,7 @@ package de.fhdo.bottledrop.empties.infrastructure.client;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cloud.client.circuitbreaker.CircuitBreakerFactory;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.*;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 
@@ -19,6 +19,13 @@ public class WarehouseClient {
     @Autowired
     private CircuitBreakerFactory circuitBreakerFactory;
 
+    private HttpHeaders internalHeaders() {
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("X-Internal-System", "true");
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        return headers;
+    }
+
     public boolean sendEmptiesTransfer(String sourceBottleDropPointId, int quantity) {
         return circuitBreakerFactory.create("sendEmptiesTransfer").run(
                 () -> {
@@ -33,7 +40,16 @@ public class WarehouseClient {
                     payload.put("quantity", quantity);
 
                     try {
-                        restTemplate.postForEntity(url, payload, String.class);
+                        HttpEntity<Map<String, Object>> entity =
+                                new HttpEntity<>(payload, internalHeaders());
+
+                        restTemplate.exchange(
+                                url,
+                                HttpMethod.POST,
+                                entity,
+                                String.class
+                        );
+
                         return true;
                     } catch (Exception e) {
                         System.err.println("Empties transfer REST call failed: " + e.getMessage());
@@ -51,9 +67,13 @@ public class WarehouseClient {
         String warehouseId = "1";
 
         try {
+            HttpEntity<Void> entity = new HttpEntity<>(internalHeaders());
+
             ResponseEntity<List> response =
-                    restTemplate.getForEntity(
+                    restTemplate.exchange(
                             "http://warehouse-supply-service/api/warehouses",
+                            HttpMethod.GET,
+                            entity,
                             List.class
                     );
 
@@ -64,10 +84,14 @@ public class WarehouseClient {
                 newWarehouse.put("name", "Central Warehouse");
                 newWarehouse.put("location", "Dortmund");
 
+                HttpEntity<Map<String, String>> createEntity =
+                        new HttpEntity<>(newWarehouse, internalHeaders());
+
                 ResponseEntity<Map> created =
-                        restTemplate.postForEntity(
+                        restTemplate.exchange(
                                 "http://warehouse-supply-service/api/warehouses",
-                                newWarehouse,
+                                HttpMethod.POST,
+                                createEntity,
                                 Map.class
                         );
 

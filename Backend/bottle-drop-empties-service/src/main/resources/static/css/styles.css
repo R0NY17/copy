@@ -1,0 +1,218 @@
+
+:root {
+  --font-inter: 'Inter', system-ui, sans-serif;
+  --color-brand-primary: #3b82f6;
+  --color-brand-hover: #2563eb;
+  --color-brand-light: #eff6ff;
+  --color-brand-lighter: #f8fafc;
+}
+
+body {
+  font-family: var(--font-inter);
+  background-color: #fbfbfc;
+}
+
+.text-brand-primary { color: var(--color-brand-primary) !important; }
+.text-brand-hover { color: var(--color-brand-hover) !important; }
+.bg-brand-light { background-color: var(--color-brand-light) !important; }
+.bg-brand-lighter { background-color: var(--color-brand-lighter) !important; }
+.border-brand-light { border-color: var(--color-brand-light) !important; }
+.hover\:text-brand-primary:hover { color: var(--color-brand-primary) !important; }
+.hover\:text-brand-hover:hover { color: var(--color-brand-hover) !important; }
+.focus\:border-brand-primary:focus { border-color: var(--color-brand-primary) !important; }
+
+button {
+  appearance: none;
+  border: none;
+  background: transparent;
+}
+
+.btn-primary,
+.btn-secondary,
+.nav-link,
+.nav-active {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nav-link,
+.nav-active {
+  justify-content: flex-start;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.nav-active {
+  background-color: var(--color-brand-light) !important;
+  color: var(--color-brand-hover) !important;
+}
+
+
+.btn-primary {
+  background-color: var(--color-brand-primary);
+  color: white;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 8px 16px;
+  border-radius: 6px;
+  transition: all 150ms;
+  border: 1px solid var(--color-brand-hover);
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+.btn-primary:hover {
+  background-color: var(--color-brand-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(37, 99, 235, 0.18);
+}
+
+.btn-secondary {
+  background-color: white;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 8px 16px;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+  transition: all 150ms;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+.btn-secondary:hover {
+  background-color: var(--color-brand-lighter);
+  color: var(--color-brand-hover);
+  border-color: var(--color-brand-light);
+  transform: translateY(-1px);
+}
+
+.input-field {
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 13px;
+  width: 100%;
+  outline: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+  color: #334155;
+  background: white;
+}
+
+.input-field:focus {
+  border-color: var(--color-brand-primary);
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15);
+}
+
+.nav-link,
+.nav-active {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem;
+  border-radius: 0.375rem;
+  font-size: 13px;
+  font-weight: 500;
+  transition: color 150ms ease, background-color 150ms ease;
+}
+
+.nav-link {
+  color: #475569;
+}
+
+.nav-link:hover {
+  background-color: #f1f5f9;
+  color: #0f172a;
+}
+
+.nav-active {
+  background-color: var(--color-brand-light);
+  color: var(--color-brand-hover);
+}
+
+.metric-card,
+.panel,
+.card-hover {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+
+.metric-card {
+  padding: 1.25rem;
+}
+
+.metric-card:hover,
+.panel:hover,
+.card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+  border-color: #cbd5e1;
+}
+
+.panel-accent {
+  background-color: var(--color-brand-lighter);
+  border-color: var(--color-brand-light);
+}
+
+.panel-header {
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid #e2e8f0;
+  background-color: rgba(248, 250, 252, 0.5);
+}
+
+.form-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: #475569;
+  margin-bottom: 0.25rem;
+}
+
+.table-head-row {
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background-color: rgba(248, 250, 252, 0.3);
+}
+
+.table-head {
+  padding: 0.75rem 1.5rem;
+  font-weight: 500;
+}
+
+.table-row-hover {
+  transition: background-color 120ms ease;
+}
+
+fieldset {
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
