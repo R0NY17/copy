@@ -10,6 +10,7 @@ public record UserResponse(
         String userId,
         String fullName,
         String email,
+        String phone,
         Role role,
         AccountStatus accountStatus,
         LocalDateTime createdAt
@@ -20,6 +21,7 @@ public record UserResponse(
                 view.userId(),
                 view.fullName(),
                 view.email(),
+                view.phone(),
                 view.role(),
                 view.accountStatus(),
                 view.createdAt()

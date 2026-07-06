@@ -28,6 +28,7 @@ public class RegistrationService {
     public UserAccessView registerUser(
             String fullName,
             String email,
+            String phone,
             String rawPassword,
             Boolean visitor,
             Role requestedRole,
@@ -48,6 +49,7 @@ public class RegistrationService {
         User user = userFactory.createUser(
                 fullName,
                 normalizedEmail,
+                phone,
                 rawPassword,
                 assignedRole
         );

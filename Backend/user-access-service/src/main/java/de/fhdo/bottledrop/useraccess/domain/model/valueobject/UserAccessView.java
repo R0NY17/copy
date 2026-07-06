@@ -10,6 +10,7 @@ public record UserAccessView(
         String userId,
         String fullName,
         String email,
+        String phone,
         Role role,
         AccountStatus accountStatus,
         LocalDateTime createdAt
@@ -20,6 +21,7 @@ public record UserAccessView(
                 user.getUserId().value(),
                 user.getFullName(),
                 user.getEmail().value(),
+                user.getPhone(),
                 user.getRole(),
                 user.getAccountStatus(),
                 user.getCreatedAt()
