@@ -8,7 +8,7 @@ import de.fhdo.bottledrop.useraccess.domain.model.valueobject.UserId;
 
 public class UserFactory {
 
-    public User createUser(String fullName, String email, String rawPassword, Role role) {
+    public User createUser(String fullName, String email, String phone, String rawPassword, Role role) {
         if (role == null) {
             throw new IllegalArgumentException("Role must not be null.");
         }
@@ -17,6 +17,7 @@ public class UserFactory {
                 UserId.newId(),
                 fullName,
                 Email.of(email),
+                phone,
                 Credential.fromRawPassword(rawPassword),
                 role
         );
