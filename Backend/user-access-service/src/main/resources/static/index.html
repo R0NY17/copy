@@ -2,105 +2,19 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="refresh" content="0; url=signup.html">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>User Access Service | BottleDrop HQ</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <title>User Access Service | Redirecting</title>
 </head>
-<body data-page="dashboard">
-  <a class="skip-link" href="#main-content">Skip to main content</a>
+<body>
+  <main>
+    <h1>User Access Service</h1>
+    <p>Redirecting to signup page...</p>
+    <p><a href="signup.html">Open signup page</a></p>
+  </main>
 
-  <section class="app-layout" aria-label="BottleDrop User Access Service layout">
-    <aside class="sidebar" aria-label="Service sidebar">
-      <header class="sidebar-header">
-        <a class="brand-link" href="index.html" aria-label="BottleDrop home">
-          <img class="brand-logo" src="logo.png" alt="BottleDrop logo">
-        </a>
-      </header>
-
-      <nav class="sidebar-nav" aria-label="User access navigation">
-        <p class="nav-section-title">General</p>
-        <ul class="nav-list">
-          <li><a class="nav-link" aria-current="page" href="index.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-dashboard"></use></svg>Dashboard</a></li>
-          <li><a class="nav-link" href="login.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-login"></use></svg>Login</a></li>
-          <li><a class="nav-link" href="signup.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-signup"></use></svg>Visitor Sign Up</a></li>
-          <li><a class="nav-link" href="profile.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-profile"></use></svg>My Profile</a></li>
-          <li><a class="nav-link" href="users.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-users"></use></svg>User Management</a></li>
-          <li><a class="nav-link" href="access-check.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-access"></use></svg>Access Check</a></li>
-        </ul>
-      </nav>
-    </aside>
-
-    <main class="page-shell" id="main-content">
-      <header class="topbar">
-        <p class="breadcrumb">BottleDrop HQ / <strong>User Access Dashboard</strong></p>
-        <p class="breadcrumb" id="currentUserBanner" aria-label="Current demo user"></p>
-      </header>
-
-      <section class="page-content" aria-labelledby="page-title">
-        <header class="page-intro">
-          <span class="page-icon" aria-hidden="true"><svg focusable="false"><use href="assets/icons.svg#icon-users"></use></svg></span>
-          <article>
-            <h2 class="page-title" id="page-title">User Access Service</h2>
-            <p class="page-description">This UI demonstrates account registration, login, role-based profiles, user management, and access checks for the BottleDrop platform.</p>
-          </article>
-        </header>
-
-        <section class="dashboard-grid" aria-label="User access overview">
-          <article class="card stat-card">
-            <p class="stat-label">Total users</p>
-            <p class="stat-value" id="totalUsers">0</p>
-            <p class="stat-note">All registered accounts</p>
-          </article>
-          <article class="card stat-card">
-            <p class="stat-label">Active users</p>
-            <p class="stat-value" id="activeUsers">0</p>
-            <p class="stat-note">Can log in</p>
-          </article>
-          <article class="card stat-card">
-            <p class="stat-label">Staff accounts</p>
-            <p class="stat-value" id="staffUsers">0</p>
-            <p class="stat-note">Planner and operational roles</p>
-          </article>
-          <article class="card stat-card">
-            <p class="stat-label">Current role</p>
-            <p class="stat-value" id="currentRole">-</p>
-            <p class="stat-note">Stored in local demo session</p>
-          </article>
-        </section>
-
-        <section class="card-grid" aria-label="Main user access functions">
-          <article class="card">
-            <header class="card-header">
-              <h3 class="card-title">Relevant UI Flow</h3>
-              <p class="card-description">This microservice focuses only on identity and access responsibilities.</p>
-            </header>
-            <section class="card-body">
-              <ul class="action-list">
-                <li>Visitors can create their own account through the sign-up page.</li>
-                <li>Users can log in and see a role-specific profile.</li>
-                <li>Planners can create, edit, deactivate, and delete user accounts.</li>
-                <li>Access checks show which role may use which platform operation.</li>
-              </ul>
-            </section>
-          </article>
-
-          <article class="card">
-            <header class="card-header">
-              <h3 class="card-title">Recent Demo Accounts</h3>
-              <p class="card-description">These records are stored in browser local storage for demonstration.</p>
-            </header>
-            <section class="card-body">
-              <ul class="action-list" id="recentUsers" aria-live="polite"></ul>
-            </section>
-          </article>
-        </section>
-      </section>
-    </main>
-  </section>
-
-  <script src="js/app.js"></script>
+  <script>
+    window.location.replace("signup.html");
+  </script>
 </body>
 </html>

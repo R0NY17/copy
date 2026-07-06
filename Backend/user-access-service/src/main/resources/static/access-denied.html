@@ -9,24 +9,26 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+
+<body data-page="access-denied">
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
   <section class="app-layout" aria-label="BottleDrop User Access Service layout">
     <aside class="sidebar" aria-label="Service sidebar">
       <header class="sidebar-header">
-        <a class="brand-link" href="index.html" aria-label="BottleDrop home">
+        <a class="brand-link" href="dashboard.html" aria-label="BottleDrop home">
           <img class="brand-logo" src="logo.png" alt="BottleDrop logo">
         </a>
       </header>
+
       <nav class="sidebar-nav" aria-label="User access navigation">
         <p class="nav-section-title">General</p>
         <ul class="nav-list">
-          <li><a class="nav-link" href="index.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-dashboard"></use></svg>Dashboard</a></li>
+          <li><a class="nav-link" href="dashboard.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-dashboard"></use></svg>Dashboard</a></li>
           <li><a class="nav-link" href="login.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-login"></use></svg>Login</a></li>
-          <li><a class="nav-link" href="signup.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-signup"></use></svg>Visitor Sign Up</a></li>
+          <li><a class="nav-link" href="signup.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-signup"></use></svg>Sign Up</a></li>
           <li><a class="nav-link" href="profile.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-profile"></use></svg>My Profile</a></li>
-          <li><a class="nav-link" href="users.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-users"></use></svg>User Management</a></li>
+          <li><a class="nav-link" href="users.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-users"></use></svg>User Lookup</a></li>
           <li><a class="nav-link" href="access-check.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-access"></use></svg>Access Check</a></li>
         </ul>
       </nav>
@@ -35,30 +37,37 @@
     <main class="page-shell" id="main-content">
       <header class="topbar">
         <p class="breadcrumb">BottleDrop HQ / <strong>Access Denied</strong></p>
+        <p class="breadcrumb" id="currentUserBanner" aria-label="Current demo user"></p>
       </header>
 
       <section class="page-content error-page" aria-labelledby="page-title">
         <header class="page-intro">
-          <span class="page-icon" aria-hidden="true"><svg focusable="false"><use href="assets/icons.svg#icon-denied"></use></svg></span>
+          <span class="page-icon" aria-hidden="true">
+            <svg focusable="false"><use href="assets/icons.svg#icon-denied"></use></svg>
+          </span>
           <article>
             <h2 class="page-title" id="page-title">Access denied</h2>
-            <p class="page-description">Your current demo role is not allowed to open this page.</p>
+            <p class="page-description">Only Admin users can access User Access Service management pages.</p>
           </article>
         </header>
 
         <article class="card">
           <header class="card-header">
-            <h3 class="card-title">Planner permission required</h3>
-            <p class="card-description">User Management is restricted because it changes accounts, roles, and access rights.</p>
+            <h3 class="card-title">Admin permission required</h3>
+            <p class="card-description">
+              User lookup, access checks, and dashboard pages are restricted to Admin users.
+            </p>
           </header>
+
           <section class="card-body">
             <ul class="policy-list">
-              <li>Visitors can view and update their own profile only.</li>
-              <li>Operational staff can access their own service area only.</li>
-              <li>Planners can manage users and assign roles.</li>
+              <li>Visitors can create an account and view their own profile.</li>
+              <li>Operational users can view their own profile after login.</li>
+              <li>Only Admin users can access User Access Service management pages.</li>
             </ul>
+
             <menu class="form-actions">
-              <a class="btn-primary" href="login.html">Login as Planner</a>
+              <a class="btn-primary" href="login.html">Login as Admin</a>
               <a class="btn-secondary" href="profile.html">Back to Profile</a>
             </menu>
           </section>
@@ -66,5 +75,7 @@
       </section>
     </main>
   </section>
+
+  <script src="js/app.js?v=9"></script>
 </body>
 </html>
