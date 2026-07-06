@@ -16,7 +16,7 @@
   <section class="app-layout" aria-label="BottleDrop User Access Service layout">
     <aside class="sidebar" aria-label="Service sidebar">
       <header class="sidebar-header">
-        <a class="brand-link" href="index.html" aria-label="BottleDrop home">
+        <a class="brand-link" href="dashboard.html" aria-label="BottleDrop home">
           <img class="brand-logo" src="logo.png" alt="BottleDrop logo">
         </a>
       </header>
@@ -24,7 +24,7 @@
       <nav class="sidebar-nav" aria-label="User access navigation">
         <p class="nav-section-title">General</p>
         <ul class="nav-list">
-          <li><a class="nav-link" href="index.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-dashboard"></use></svg>Dashboard</a></li>
+          <li><a class="nav-link" href="dashboard.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-dashboard"></use></svg>Dashboard</a></li>
           <li><a class="nav-link" href="login.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-login"></use></svg>Login</a></li>
           <li><a class="nav-link" aria-current="page" href="signup.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-signup"></use></svg>Sign Up</a></li>
           <li><a class="nav-link" href="profile.html"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-profile"></use></svg>My Profile</a></li>
@@ -79,7 +79,7 @@
 
                   <p class="form-field">
                     <label for="phone">Phone number</label>
-                    <input class="input-field" id="phone" name="phone" type="tel" autocomplete="tel">
+                    <input class="input-field",  id="phone",  name="phone",  type="tel",  inputmode="numeric",  maxlength="10",  pattern="[0-9]{1,10}",  placeholder="Up to 10 digits", autocomplete="tel", title="Phone number must contain only digits and must be less than 11 digits">
                   </p>
                 </section>
               </fieldset>
@@ -132,7 +132,6 @@
 
               <menu class="form-actions">
                 <button class="btn-primary" type="submit">Create Account</button>
-                <a class="btn-secondary" href="login.html">Go to Login</a>
               </menu>
 
               <output class="status-message" id="signupMessage" aria-live="polite"></output>
@@ -143,6 +142,6 @@
     </main>
   </section>
 
-  <script src="js/app.js"></script>
+  <script src="js/app.js?v=9"></script>
 </body>
 </html>

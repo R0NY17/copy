@@ -12,12 +12,16 @@ import de.fhdo.bottledrop.useraccess.application.service.RegistrationService;
 import de.fhdo.bottledrop.useraccess.application.service.UserAccessQueryService;
 import de.fhdo.bottledrop.useraccess.domain.model.AccountStatus;
 import de.fhdo.bottledrop.useraccess.domain.model.Role;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/api/user-access")
 public class UserAccessController {
+
+    private static final String ACTOR_USER_ID_HEADER = "X-Actor-User-Id";
 
     private final RegistrationService registrationService;
     private final AuthenticationService authenticationService;
@@ -43,6 +47,7 @@ public class UserAccessController {
                         request.fullName(),
                         request.email(),
                         request.password(),
+                        request.phone(),
                         request.visitor(),
                         request.requestedRole(),
                         request.registrationCode()
@@ -79,7 +84,12 @@ public class UserAccessController {
     }
 
     @GetMapping("/users/{userId}")
-    public ResponseEntity<UserResponse> getUserAccessView(@PathVariable String userId) {
+    public ResponseEntity<UserResponse> getUserAccessView(
+            @PathVariable String userId,
+            @RequestHeader(value = ACTOR_USER_ID_HEADER, required = false) String actorUserId
+    ) {
+        assertAdminUser(actorUserId);
+
         UserResponse response = UserResponse.from(
                 userAccessQueryService.getUserAccessView(userId)
         );
@@ -99,5 +109,32 @@ public class UserAccessController {
         return ResponseEntity.ok(
                 userAccessQueryService.getUserStatus(userId)
         );
+    }
+
+    private void assertAdminUser(String actorUserId) {
+        if (actorUserId == null || actorUserId.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Admin login is required to access this User Access Service endpoint."
+            );
+        }
+
+        Role actorRole;
+
+        try {
+            actorRole = userAccessQueryService.getUserRole(actorUserId);
+        } catch (IllegalArgumentException exception) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Admin user could not be verified."
+            );
+        }
+
+        if (actorRole != Role.ADMIN) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Only Admin users can access this User Access Service endpoint."
+            );
+        }
     }
 }
