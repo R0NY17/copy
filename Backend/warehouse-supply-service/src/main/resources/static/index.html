@@ -73,7 +73,49 @@
     ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
   </style>
 </head>
-<body class="flex h-screen overflow-hidden text-slate-800 antialiased">
+<body class="flex h-screen overflow-hidden text-slate-800 antialiased relative">
+
+  <div id="auth-container" class="w-full h-full flex flex-col items-center justify-center bg-slate-50 absolute inset-0 z-50 transition-opacity duration-300">
+    <div class="mb-8 text-center">
+      <h1 class="font-bold text-3xl text-brand-primary">BottleDrop Warehouse</h1>
+      <p class="text-slate-500 mt-2 font-medium">Authentication Required</p>
+    </div>
+    <div class="bg-white p-8 rounded-xl shadow-sm border border-slate-200 max-w-sm w-full">
+      <h2 class="text-xl font-bold text-slate-900 mb-6 text-center" id="auth-title">Sign In</h2>
+      
+      <div id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-[12px] font-medium text-slate-600 mb-1">Email</label>
+          <input type="email" id="loginEmail" class="input-field" placeholder="user@example.com">
+        </div>
+        <div>
+          <label class="block text-[12px] font-medium text-slate-600 mb-1">Password</label>
+          <input type="password" id="loginPassword" class="input-field" placeholder="••••••••">
+        </div>
+        <button onclick="performLogin()" class="btn-primary w-full mt-2">Log In</button>
+        <p class="text-[12px] text-center text-slate-500 mt-4">Don't have an account? <button onclick="toggleAuthView('signup')" class="text-brand-primary font-medium hover:underline">Sign up</button></p>
+      </div>
+
+      <div id="signup-form" class="space-y-4 hidden">
+        <div>
+          <label class="block text-[12px] font-medium text-slate-600 mb-1">Full Name</label>
+          <input type="text" id="signupName" class="input-field" placeholder="John Doe">
+        </div>
+        <div>
+          <label class="block text-[12px] font-medium text-slate-600 mb-1">Email</label>
+          <input type="email" id="signupEmail" class="input-field" placeholder="user@example.com">
+        </div>
+        <div>
+          <label class="block text-[12px] font-medium text-slate-600 mb-1">Password</label>
+          <input type="password" id="signupPassword" class="input-field" placeholder="••••••••">
+        </div>
+        <button onclick="performSignup()" class="btn-primary w-full mt-2">Create Account</button>
+        <p class="text-[12px] text-center text-slate-500 mt-4">Already have an account? <button onclick="toggleAuthView('login')" class="text-brand-primary font-medium hover:underline">Log in</button></p>
+      </div>
+    </div>
+  </div>
+
+  <div id="app-container" class="flex w-full h-full hidden">
 
   <aside class="w-64 bg-[#f8fafc] border-r border-slate-200 flex flex-col h-full shrink-0 relative z-20">
     <header class="py-6 flex items-center justify-center border-b border-slate-200/60">
@@ -149,6 +191,12 @@
       </section>
       
     </nav>
+    <div class="p-4 border-t border-slate-200/60 mt-auto bg-[#f8fafc]">
+      <button onclick="performLogout()" class="w-full flex items-center justify-center gap-2 px-2 py-2 rounded-md text-[13px] font-medium text-slate-500 hover:bg-red-50 hover:text-red-600 transition-colors">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+        Log out
+      </button>
+    </div>
   </aside>
 
   <main class="flex-1 flex flex-col min-w-0 bg-white relative">
@@ -430,11 +478,31 @@
 
     </div>
   </main>
+  </div>
 
   <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2"></div>
 
   <script>
+    async function fetchWithAuth(url, options = {}) {
+      const authDataStr = localStorage.getItem('authData');
+      if (authDataStr) {
+        const authData = JSON.parse(authDataStr);
+        if (authData && authData.userId) {
+          options.headers = options.headers || {};
+          options.headers['X-User-Id'] = authData.userId;
+        }
+      }
+      const res = await fetch(url, options);
+      if (res.status === 401 || res.status === 403) {
+          performLogout();
+          showNotification("Session expired or unauthorized.", true);
+          throw new Error("Unauthorized");
+      }
+      return res;
+    }
+
     const CONFIG = {
+      apiBaseUrl: "",
       appName: "BottleDrop",
       moduleName: "Central Supply",
       sidebarListTitle: "Your Warehouses"
@@ -528,7 +596,7 @@
     }
 
     async function fetchJson(path) {
-      const response = await fetch(path);
+      const response = await fetchWithAuth(path);
       if (!response.ok) throw new Error(`Request failed: ${response.status}`);
       return response.json();
     }
@@ -710,7 +778,7 @@
     async function createWarehouse() {
       const payload = { name: value('warehouseName'), location: value('warehouseLocation') };
       try {
-        const res = await fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        const res = await fetchWithAuth(api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
         if(!res.ok) throw new Error(res.status);
         showNotification('Warehouse created.');
         await refreshAll();
@@ -721,7 +789,7 @@
       const warehouseId = document.getElementById('stockWarehouse').value;
       if (!warehouseId) return showNotification('Select a warehouse first.', true);
       try {
-        const res = await fetch(`${api}/${warehouseId}/stock`, {
+        const res = await fetchWithAuth(`${api}/${warehouseId}/stock`, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ beverageTypeId: value('stockBeverageType'), quantity: numberValue('stockQuantity') })
         });
@@ -735,7 +803,7 @@
       const warehouseId = document.getElementById('emptiesWarehouse').value;
       if (!warehouseId) return showNotification('Select a warehouse first.', true);
       try {
-        const res = await fetch(`${api}/${warehouseId}/empties`, {
+        const res = await fetchWithAuth(`${api}/${warehouseId}/empties`, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ sourceBottleDropPointId: value('emptiesSource'), quantity: numberValue('emptiesQuantity') })
         });
@@ -749,7 +817,7 @@
       const warehouseId = document.getElementById('requestWarehouse').value;
       if (!warehouseId) return showNotification('Select a warehouse first.', true);
       try {
-        const res = await fetch(`${api}/${warehouseId}/refill-requests`, {
+        const res = await fetchWithAuth(`${api}/${warehouseId}/refill-requests`, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ barId: value('requestBarId'), beverageTypeId: value('requestBeverageType'), requestedQuantity: numberValue('requestQuantity') })
         });
@@ -764,14 +832,107 @@
       const requestId = document.getElementById('processRequest').value;
       if (!warehouseId || !requestId) return showNotification('Pick a warehouse and refill request first.', true);
       try {
-        const res = await fetch(`${api}/${warehouseId}/refill-requests/${requestId}/process`, { method: 'POST' });
+        const res = await fetchWithAuth(`${api}/${warehouseId}/refill-requests/${requestId}/process`, { method: 'POST' });
         if(!res.ok) throw new Error(res.status);
         showNotification('Refill request processed.');
         await refreshAll();
       } catch (e) { showNotification('Failed to process refill request.', true); }
     }
 
-    refreshAll();
+    function toggleAuthView(view) {
+      if (view === 'signup') {
+        document.getElementById('login-form').classList.add('hidden');
+        document.getElementById('signup-form').classList.remove('hidden');
+        document.getElementById('auth-title').innerText = 'Create Account';
+      } else {
+        document.getElementById('signup-form').classList.add('hidden');
+        document.getElementById('login-form').classList.remove('hidden');
+        document.getElementById('auth-title').innerText = 'Sign In';
+      }
+    }
+
+    async function performLogin() {
+      const email = document.getElementById('loginEmail').value;
+      const password = document.getElementById('loginPassword').value;
+      if(!email || !password) return showNotification("Please enter email and password", true);
+
+      try {
+        const res = await fetch(CONFIG.apiBaseUrl + '/api/auth/login', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ email, password })
+        });
+        
+        const data = await res.json();
+        if(res.ok && data.authenticated) {
+          localStorage.setItem('authData', JSON.stringify(data));
+          showNotification(`Welcome back!`);
+          checkAuthAndLoad();
+        } else {
+          showNotification(data.message || "Invalid credentials", true);
+        }
+      } catch (e) {
+        showNotification("Login failed: " + e.message, true);
+      }
+    }
+
+    async function performSignup() {
+      const fullName = document.getElementById('signupName').value;
+      const email = document.getElementById('signupEmail').value;
+      const password = document.getElementById('signupPassword').value;
+      
+      if(!fullName || !email || !password) return showNotification("Please fill all fields", true);
+
+      try {
+        const res = await fetch(CONFIG.apiBaseUrl + '/api/auth/register', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ 
+            fullName, 
+            email, 
+            password,
+            visitor: true,
+            requestedRole: "VISITOR",
+            registrationCode: ""
+          })
+        });
+        
+        if(res.ok) {
+          showNotification("Account created! Please log in.");
+          toggleAuthView('login');
+          document.getElementById('loginEmail').value = email;
+          document.getElementById('loginPassword').value = '';
+        } else {
+          const data = await res.json();
+          showNotification(data.message || "Registration failed", true);
+        }
+      } catch (e) {
+        showNotification("Signup failed: " + e.message, true);
+      }
+    }
+
+    function performLogout() {
+      localStorage.removeItem('authData');
+      document.getElementById('auth-container').classList.remove('hidden');
+      document.getElementById('app-container').classList.add('hidden');
+    }
+
+    function checkAuthAndLoad() {
+      const authDataStr = localStorage.getItem('authData');
+      if (authDataStr) {
+        const authData = JSON.parse(authDataStr);
+        if (authData && authData.authenticated) {
+          document.getElementById('auth-container').classList.add('hidden');
+          document.getElementById('app-container').classList.remove('hidden');
+          refreshAll();
+          return;
+        }
+      }
+      document.getElementById('auth-container').classList.remove('hidden');
+      document.getElementById('app-container').classList.add('hidden');
+    }
+
+    checkAuthAndLoad();
   </script>
 </body>
 </html>

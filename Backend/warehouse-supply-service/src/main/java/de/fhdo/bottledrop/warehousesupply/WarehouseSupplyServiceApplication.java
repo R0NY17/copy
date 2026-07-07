@@ -11,6 +11,7 @@ import org.springframework.web.client.RestTemplate;
 
 @SpringBootApplication
 @EnableDiscoveryClient
+@org.springframework.cloud.openfeign.EnableFeignClients
 public class WarehouseSupplyServiceApplication {
 
 	public static void main(String[] args) {
