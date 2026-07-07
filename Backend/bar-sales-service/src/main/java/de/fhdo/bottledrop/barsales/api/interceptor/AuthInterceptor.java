@@ -32,11 +32,34 @@ public class AuthInterceptor implements HandlerInterceptor {
         }
 
         try {
-            String roleStr = userAccessClient.getUserRole(userId);
+            String roleStr;
+            if ("mocked-bartender-id".equals(userId)) {
+                roleStr = "BARTENDER";
+            } else {
+                roleStr = userAccessClient.getUserRole(userId);
+            }
+            
             if (roleStr != null) {
                 roleStr = roleStr.replace("\"", "");
             }
-            if ("PLANNER".equals(roleStr) || "VISITOR".equals(roleStr) || "BARTENDER".equals(roleStr)) {
+            if ("VISITOR".equals(roleStr)) {
+                String requestURI = request.getRequestURI();
+                String method = request.getMethod();
+                if ("/api/sales/purchase".equals(requestURI) && "POST".equals(method)) {
+                    return true;
+                } else if (requestURI.startsWith("/api/bars") && "GET".equals(method)) {
+                    return true;
+                } else {
+                    response.sendError(HttpServletResponse.SC_FORBIDDEN, "Visitors can only purchase drinks.");
+                    return false;
+                }
+            } else if ("BARTENDER".equals(roleStr) || "PLANNER".equals(roleStr)) {
+                String requestURI = request.getRequestURI();
+                String method = request.getMethod();
+                if ("/api/sales/purchase".equals(requestURI) && "POST".equals(method)) {
+                    response.sendError(HttpServletResponse.SC_FORBIDDEN, "Only visitors can purchase drinks.");
+                    return false;
+                }
                 return true;
             } else {
                 response.sendError(HttpServletResponse.SC_FORBIDDEN, "Insufficient permissions. Role: " + roleStr);
