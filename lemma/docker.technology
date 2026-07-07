@@ -1,0 +1,26 @@
+technology Docker {
+    deployment technologies {
+        Docker {
+            operation environments = "maven:3.6.1-jdk-8-alpine" default;
+
+            service properties {
+                string apiKeyHeader <singleval>;
+                string apiKeyValidKey;
+                string apiKeyValue <singleval>;
+                string ComposePart<singleval>;
+                string Dockerfile<singleval>;
+                int rateLimitPerMinute;
+            }
+        }
+    }
+
+    operation aspects {
+        aspect ComposePart for containers {
+            string content<mandatory>;
+        }
+
+        aspect Dockerfile for containers {
+            string content<mandatory>;
+        }
+    }
+}

@@ -1,0 +1,5 @@
+technology Generic {
+    protocols {
+        sync rest data formats "json", "xml";
+    }
+}
