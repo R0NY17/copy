@@ -34,4 +34,9 @@ public class BarController {
         public int getRefillThreshold() { return refillThreshold; } public void setRefillThreshold(int refillThreshold) { this.refillThreshold = refillThreshold; }
         public int getMaxCapacity() { return maxCapacity; } public void setMaxCapacity(int maxCapacity) { this.maxCapacity = maxCapacity; }
     }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public org.springframework.http.ResponseEntity<String> handleIllegalArgumentException(IllegalArgumentException e) {
+        return org.springframework.http.ResponseEntity.badRequest().body(e.getMessage());
+    }
 }

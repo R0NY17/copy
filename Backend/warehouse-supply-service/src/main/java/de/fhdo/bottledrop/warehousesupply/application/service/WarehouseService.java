@@ -115,7 +115,7 @@ public class WarehouseService {
             fulfilledQuantity = Math.min(stockItem.getQuantity(), request.getRequestedQuantity());
         }
 
-        if (fulfilledQuantity <= 0) {
+        if (stockItem == null || fulfilledQuantity <= 0) {
             request.reject();
             return refillRequestRepository.save(request);
         }
