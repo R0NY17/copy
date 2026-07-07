@@ -1,0 +1,20 @@
+import datatypes from "Domain.data" as domain
+import technology from "Spring.technology" as Spring
+
+@technology(Spring)
+@sync(Spring::_protocols.rest)
+@endpoints(Spring::_protocols.rest: "/api/useraccess";)
+public functional microservice de.fhdo.bottledrop.UserAccessService {
+    interface UserAccessInterface {
+        registerUser(sync in request: string, sync out result: string);
+        login(sync in request: string, sync out result: string);
+        validateAccess(sync in userId: string, sync in requiredRole: string, sync out result: string);
+        getUserAccessView(sync in userId: string, sync out result: string);
+        getUserRole(sync in userId: string, sync out result: string);
+        getUserStatus(sync in userId: string, sync out result: string);
+    }
+    
+    interface UserAccessStatusInterface {
+        getStatus(sync out result: string);
+    }
+}

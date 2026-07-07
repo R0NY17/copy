@@ -1,0 +1,30 @@
+import datatypes from "Domain.data" as domain
+import technology from "Spring.technology" as Spring
+
+@technology(Spring)
+@sync(Spring::_protocols.rest)
+@endpoints(Spring::_protocols.rest: "/api/empties";)
+public functional microservice de.fhdo.bottledrop.BottleDropEmptiesService {
+    interface BottleDropInterface {
+        startTransaction(sync out result: string);
+        scanBottle(sync in id: string, sync in request: string, sync out result: string);
+        completeTransaction(sync in id: string, sync out result: string);
+        findAll(sync out result: string);
+        findById(sync in id: string, sync out result: string);
+    }
+    
+    interface DropPointInterface {
+        findAllDropPoints(sync out result: string);
+        findTransactionsByDropPointId(sync in dropPointId: string, sync out result: string);
+        decreaseLoad(sync in dropPointId: string, sync in request: string, sync out result: string);
+    }
+    
+    interface TransferInterface {
+        requestTransfer(sync in id: string, sync out result: string);
+    }
+    
+    interface AuthInterface {
+        login(sync in request: string, sync out result: string);
+        register(sync in request: string, sync out result: string);
+    }
+}
