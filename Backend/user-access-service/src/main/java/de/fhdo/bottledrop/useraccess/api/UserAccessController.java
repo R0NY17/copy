@@ -46,8 +46,8 @@ public class UserAccessController {
                 registrationService.registerUser(
                         request.fullName(),
                         request.email(),
-                        request.password(),
                         request.phone(),
+                        request.password(),
                         request.visitor(),
                         request.requestedRole(),
                         request.registrationCode()

@@ -85,12 +85,23 @@
       
       <div id="login-form" class="space-y-4">
         <div>
+          <label class="block text-[12px] font-medium text-slate-600 mb-1">Role</label>
+          <select id="loginRole" class="input-field" onchange="toggleLoginMode()">
+            <option value="VISITOR">Visitor</option>
+            <option value="BARTENDER">Bartender</option>
+          </select>
+        </div>
+        <div id="loginEmailContainer">
           <label class="block text-[12px] font-medium text-slate-600 mb-1">Email</label>
           <input type="email" id="loginEmail" class="input-field" placeholder="user@example.com">
         </div>
-        <div>
+        <div id="loginPasswordContainer">
           <label class="block text-[12px] font-medium text-slate-600 mb-1">Password</label>
           <input type="password" id="loginPassword" class="input-field" placeholder="••••••••">
+        </div>
+        <div id="loginCodeContainer" class="hidden">
+          <label class="block text-[12px] font-medium text-slate-600 mb-1">Access Code</label>
+          <input type="password" id="loginCode" class="input-field" placeholder="Enter staff code">
         </div>
         <button onclick="performLogin()" class="btn-primary w-full mt-2">Log In</button>
         <p class="text-[12px] text-center text-slate-500 mt-4">Don't have an account? <button onclick="toggleAuthView('signup')" class="text-brand-primary font-medium hover:underline">Sign up</button></p>
@@ -132,7 +143,7 @@
       <section>
         <h2 class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-3 px-2">General</h2>
         <ul class="space-y-1">
-          <li>
+          <li id="nav-dashboard-li">
             <button onclick="switchTab('dashboard')" id="nav-dashboard" class="w-full flex items-center gap-3 px-2 py-2 rounded-md text-[13px] font-medium bg-brand-light text-brand-hover transition-colors">
               <svg class="w-5 h-5 shrink-0" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M20 60h24" />
@@ -144,7 +155,7 @@
               Dashboard
             </button>
           </li>
-          <li>
+          <li id="nav-management-li">
             <button onclick="switchTab('management')" id="nav-management" class="w-full flex items-center gap-3 px-2 py-2 rounded-md text-[13px] font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors">
               <svg class="w-5 h-5 shrink-0" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M28 8h24v8l-6 12v30h-16" />
@@ -203,7 +214,15 @@
       </button>
     </header>
 
-    <div class="flex-1 overflow-y-auto">
+    <div class="flex-1 overflow-y-auto relative">
+      <div id="restriction-overlay" class="absolute inset-0 z-50 flex items-center justify-center bg-white/60 backdrop-blur-sm hidden">
+        <div class="bg-white p-8 rounded-xl shadow-xl border border-slate-200 text-center max-w-sm w-full mx-4">
+          <svg class="w-12 h-12 text-slate-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+          <h3 class="text-xl font-bold text-slate-900 mb-2">Access Restricted</h3>
+          <p id="restriction-message" class="text-slate-500 text-[13px] mb-6 leading-relaxed">You do not have permission to view this page.</p>
+          <button onclick="performLogout()" class="btn-primary w-full">Switch Account</button>
+        </div>
+      </div>
       
       <section id="view-dashboard" class="p-8 max-w-[1200px] mx-auto w-full">
         <header class="mb-8 flex items-center gap-4">
@@ -466,6 +485,20 @@
     document.getElementById('ui-breadcrumb-parent').innerText = CONFIG.appName;
 
     function switchTab(tabId) {
+      const authData = JSON.parse(localStorage.getItem('authData') || '{}');
+      const role = authData.role;
+      
+      let isRestricted = false;
+      let restrictionMessage = "";
+      
+      if (role === 'VISITOR' && (tabId === 'dashboard' || tabId === 'management' || tabId === 'bar-details')) {
+          isRestricted = true;
+          restrictionMessage = "Bartender login is required to access bar management features.";
+      } else if (role !== 'VISITOR' && tabId === 'simulator') {
+          isRestricted = true;
+          restrictionMessage = "The purchase simulator is restricted to Visitors only.";
+      }
+
       document.getElementById('view-dashboard').classList.add('hidden');
       document.getElementById('view-management').classList.add('hidden');
       document.getElementById('view-simulator').classList.add('hidden');
@@ -475,15 +508,34 @@
       document.getElementById('nav-management').className = "w-full flex items-center gap-3 px-2 py-2 rounded-md text-[13px] font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors";
       document.getElementById('nav-simulator').className = "w-full flex items-center gap-3 px-2 py-2 rounded-md text-[13px] font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors";
       
-      document.getElementById('view-' + tabId).classList.remove('hidden');
-      document.getElementById('nav-' + tabId).className = "w-full flex items-center gap-3 px-2 py-2 rounded-md text-[13px] font-medium bg-brand-light text-brand-hover transition-colors";
+      const tabElement = document.getElementById('view-' + tabId);
+      tabElement.classList.remove('hidden');
+      
+      if (tabId !== 'bar-details') {
+        document.getElementById('nav-' + tabId).className = "w-full flex items-center gap-3 px-2 py-2 rounded-md text-[13px] font-medium bg-brand-light text-brand-hover transition-colors";
+      }
+      
+      const overlay = document.getElementById('restriction-overlay');
+      if (isRestricted) {
+          tabElement.style.filter = "blur(5px)";
+          tabElement.style.pointerEvents = "none";
+          tabElement.style.userSelect = "none";
+          document.getElementById('restriction-message').innerText = restrictionMessage;
+          overlay.classList.remove('hidden');
+      } else {
+          tabElement.style.filter = "none";
+          tabElement.style.pointerEvents = "auto";
+          tabElement.style.userSelect = "auto";
+          overlay.classList.add('hidden');
+      }
       
       const titles = {
         'dashboard': 'Live Dashboard',
         'management': 'System Management',
-        'simulator': 'Purchase Simulator'
+        'simulator': 'Purchase Simulator',
+        'bar-details': 'Bar Details'
       };
-      document.getElementById('header-title').innerText = titles[tabId];
+      if (titles[tabId]) document.getElementById('header-title').innerText = titles[tabId];
     }
 
     function showNotification(message, isError = false) {
@@ -579,36 +631,39 @@
         }
       });
       
-      const reqRes = await fetchWithAuth(CONFIG.apiBaseUrl + '/api/sales/refill-requests');
-      const requests = await reqRes.json();
-      const tableRefills = document.getElementById('table-refills');
-      tableRefills.innerHTML = '';
-      
-      if(requests.length === 0) {
-        tableRefills.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-[13px] text-slate-400 italic">All good. No refills pending.</td></tr>`;
-      }
-      
-      requests.forEach(req => {
-        let statusBadge = '';
-        if (req.status === 'CREATED') {
-            statusBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-orange-100 text-orange-800 border border-orange-200 shadow-sm">${req.status}</span>`;
-        } else if (req.status === 'FULFILLED') {
-            statusBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800 border border-green-200 shadow-sm">${req.status}</span>`;
-        } else {
-            statusBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-800 border border-slate-200 shadow-sm">${req.status}</span>`;
+      const authData = JSON.parse(localStorage.getItem('authData') || '{}');
+      if (authData.role !== 'VISITOR') {
+        const reqRes = await fetchWithAuth(CONFIG.apiBaseUrl + '/api/sales/refill-requests');
+        const requests = await reqRes.json();
+        const tableRefills = document.getElementById('table-refills');
+        tableRefills.innerHTML = '';
+        
+        if(requests.length === 0) {
+          tableRefills.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-[13px] text-slate-400 italic">All good. No refills pending.</td></tr>`;
         }
+      
+        requests.forEach(req => {
+          let statusBadge = '';
+          if (req.status === 'CREATED') {
+              statusBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-orange-100 text-orange-800 border border-orange-200 shadow-sm">${req.status}</span>`;
+          } else if (req.status === 'FULFILLED') {
+              statusBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800 border border-green-200 shadow-sm">${req.status}</span>`;
+          } else {
+              statusBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-800 border border-slate-200 shadow-sm">${req.status}</span>`;
+          }
 
-        tableRefills.innerHTML += `
-          <tr class="hover:bg-red-50/50 transition-colors">
-            <td class="py-3 px-6 font-mono text-xs text-slate-500">${req.barId}</td>
-            <td class="py-3 px-6 font-medium text-slate-900">${req.beverageTypeId}</td>
-            <td class="py-3 px-6 text-right font-semibold text-red-600">${req.requestedQuantity}</td>
-            <td class="py-3 px-6 text-right">
-              ${statusBadge}
-            </td>
-          </tr>
-        `;
-      });
+          tableRefills.innerHTML += `
+            <tr class="hover:bg-red-50/50 transition-colors">
+              <td class="py-3 px-6 font-mono text-xs text-slate-500">${req.barId}</td>
+              <td class="py-3 px-6 font-medium text-slate-900">${req.beverageTypeId}</td>
+              <td class="py-3 px-6 text-right font-semibold text-red-600">${req.requestedQuantity}</td>
+              <td class="py-3 px-6 text-right">
+                ${statusBadge}
+              </td>
+            </tr>
+          `;
+        });
+      }
       
       updatePurchaseBeverages();
     }
@@ -630,10 +685,7 @@
     }
 
     function showBarDetails(barId) {
-      document.getElementById('view-dashboard').classList.add('hidden');
-      document.getElementById('view-management').classList.add('hidden');
-      document.getElementById('view-simulator').classList.add('hidden');
-      document.getElementById('view-bar-details').classList.remove('hidden');
+      switchTab('bar-details');
       
       const bar = globalBars.find(b => b.id === barId);
       if (!bar) return;
@@ -746,10 +798,34 @@
       }
     }
 
+    function toggleLoginMode() {
+      const role = document.getElementById('loginRole').value;
+      const emailContainer = document.getElementById('loginEmailContainer');
+      const passwordContainer = document.getElementById('loginPasswordContainer');
+      const codeContainer = document.getElementById('loginCodeContainer');
+      
+      if (role !== 'VISITOR') {
+        emailContainer.classList.add('hidden');
+        passwordContainer.classList.add('hidden');
+        codeContainer.classList.remove('hidden');
+      } else {
+        emailContainer.classList.remove('hidden');
+        passwordContainer.classList.remove('hidden');
+        codeContainer.classList.add('hidden');
+      }
+    }
+
     async function performLogin() {
-      const email = document.getElementById('loginEmail').value;
-      const password = document.getElementById('loginPassword').value;
-      if(!email || !password) return showNotification("Please enter email and password", true);
+      const role = document.getElementById('loginRole').value;
+      let email = document.getElementById('loginEmail').value;
+      let password = document.getElementById('loginPassword').value;
+
+      if (role === 'BARTENDER') {
+        email = 'bartender@bottledrop.com';
+        password = document.getElementById('loginCode').value;
+      }
+
+      if(!email || !password) return showNotification("Please enter your credentials or code", true);
 
       try {
         const res = await fetch(CONFIG.apiBaseUrl + '/api/auth/login', {
@@ -819,6 +895,14 @@
       if (authData) {
         document.getElementById('auth-container').classList.add('hidden');
         document.getElementById('app-container').classList.remove('hidden');
+        
+        const data = JSON.parse(authData);
+        if (data.role === 'VISITOR') {
+            switchTab('simulator');
+        } else {
+            switchTab('dashboard');
+        }
+        
         refreshData();
       } else {
         document.getElementById('app-container').classList.add('hidden');
