@@ -1,0 +1,20 @@
+import datatypes from "Domain.data" as domain
+import technology from "Spring.technology" as Spring
+
+@technology(Spring)
+@sync(Spring::_protocols.rest)
+@endpoints(Spring::_protocols.rest: "/api/barsales";)
+public functional microservice de.fhdo.bottledrop.BarSalesService {
+    interface BarInterface {
+        getAllBars(sync out result: string);
+        createBar(sync in request: string, sync out result: string);
+        addStock(sync in id: string, sync in request: string, sync out result: string);
+        receiveStock(sync in id: string, sync in request: string, sync out result: string);
+    }
+    
+    interface SalesInterface {
+        buyBeverages(sync in request: string, sync out result: string);
+        getAllPurchases(sync out result: string);
+        getAllRefillRequests(sync out result: string);
+    }
+}

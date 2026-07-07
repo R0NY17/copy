@@ -1,0 +1,21 @@
+import datatypes from "Domain.data" as domain
+import technology from "Spring.technology" as Spring
+
+@technology(Spring)
+@sync(Spring::_protocols.rest)
+@endpoints(Spring::_protocols.rest: "/api/warehouse";)
+public functional microservice de.fhdo.bottledrop.WarehouseSupplyService {
+    interface WarehouseInterface {
+        getAllWarehouses(sync out result: string);
+        createWarehouse(sync in request: string, sync out result: string);
+        addStock(sync in warehouseId: string, sync in request: string, sync out result: string);
+        receiveEmpties(sync in warehouseId: string, sync in request: string, sync out result: string);
+        createRefillRequest(sync in warehouseId: string, sync in request: string, sync out result: string);
+        processRefillRequest(sync in warehouseId: string, sync in requestId: string, sync in request: string, sync out result: string);
+        getAllRefillRequests(sync out result: string);
+    }
+    
+    interface BottleDropProxyInterface {
+        getDropPoints(sync out result: string);
+    }
+}

@@ -2,12 +2,12 @@ package de.fhdo.bottledrop.barsales.integration;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cloud.client.circuitbreaker.CircuitBreakerFactory;
-import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 
 @Component
+@SuppressWarnings({"rawtypes", "unchecked"})
 public class WarehouseClient {
 
     @Autowired
@@ -17,7 +17,7 @@ public class WarehouseClient {
     private CircuitBreakerFactory circuitBreakerFactory;
 
     public boolean requestRefill(String barId, String beverageTypeId, int requestedQuantity) {
-        return circuitBreakerFactory.create("requestRefill").run(
+        return (boolean) circuitBreakerFactory.create("requestRefill").run(
             () -> {
                 String warehouseId = "1";
                 try {
@@ -29,7 +29,10 @@ public class WarehouseClient {
                         newWarehouse.put("name", "Central Warehouse");
                         newWarehouse.put("location", "Dortmund");
                         ResponseEntity<java.util.Map> created = restTemplate.postForEntity("http://warehouse-supply-service/api/warehouses", newWarehouse, java.util.Map.class);
-                        warehouseId = (String) created.getBody().get("id");
+                        java.util.Map body = created.getBody();
+                        if (body != null) {
+                            warehouseId = (String) body.get("id");
+                        }
                     } else {
                         warehouseId = (String) warehouses.get(0).get("id");
                     }

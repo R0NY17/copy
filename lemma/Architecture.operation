@@ -1,0 +1,79 @@
+import microservices from "UserAccess.services" as UserAccess
+import microservices from "BarSales.services" as BarSales
+import microservices from "BottleDropEmpties.services" as BottleDropEmpties
+import microservices from "WarehouseSupply.services" as WarehouseSupply
+import technology from "docker.technology" as Docker
+
+import technology from "Spring.technology" as Spring
+
+@technology(Docker)
+@technology(Spring)
+container UserAccessContainer deployment technology Docker::_deployment.Docker
+    deploys UserAccess::de.fhdo.bottledrop.UserAccessService { 
+    aspects {
+        Docker::_aspects.Dockerfile(
+            '
+            CMD java ${JAVA_OPTS} -jar user-access-service.jar
+            COPY user-access-service-0.0.1-SNAPSHOT.jar .
+            '
+        );
+    }
+    
+    default values {
+        basic endpoints { Spring::_protocols.rest: "http://localhost:8080"; }
+    }
+}
+
+@technology(Docker)
+@technology(Spring)
+container BarSalesContainer deployment technology Docker::_deployment.Docker
+    deploys BarSales::de.fhdo.bottledrop.BarSalesService { 
+    aspects {
+        Docker::_aspects.Dockerfile(
+            '
+            CMD java ${JAVA_OPTS} -jar bar-sales-service.jar
+            COPY bar-sales-service-0.0.1-SNAPSHOT.jar .
+            '
+        );
+    }
+    
+    default values {
+        basic endpoints { Spring::_protocols.rest: "http://localhost:8081"; }
+    }
+}
+
+@technology(Docker)
+@technology(Spring)
+container BottleDropEmptiesContainer deployment technology Docker::_deployment.Docker
+    deploys BottleDropEmpties::de.fhdo.bottledrop.BottleDropEmptiesService { 
+    aspects {
+        Docker::_aspects.Dockerfile(
+            '
+            CMD java ${JAVA_OPTS} -jar de.fhdo.bottledrop.empties.jar
+            COPY de.fhdo.bottledrop.empties-0.0.1-SNAPSHOT.jar .
+            '
+        );
+    }
+    
+    default values {
+        basic endpoints { Spring::_protocols.rest: "http://localhost:8082"; }
+    }
+}
+
+@technology(Docker)
+@technology(Spring)
+container WarehouseSupplyContainer deployment technology Docker::_deployment.Docker
+    deploys WarehouseSupply::de.fhdo.bottledrop.WarehouseSupplyService { 
+    aspects {
+        Docker::_aspects.Dockerfile(
+            '
+            CMD java ${JAVA_OPTS} -jar warehouse-supply-service.jar
+            COPY warehouse-supply-service-0.0.1-SNAPSHOT.jar .
+            '
+        );
+    }
+    
+    default values {
+        basic endpoints { Spring::_protocols.rest: "http://localhost:8083"; }
+    }
+}

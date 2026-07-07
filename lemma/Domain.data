@@ -1,0 +1,180 @@
+context UserAccess {
+    structure User<entity> {
+        // @Entity
+        // @Id
+        string id,
+        string fullName,
+        string email,
+        string phone,
+        string passwordHash,
+        string role,
+        string accountStatus,
+        date createdAt
+    }
+}
+
+context BarSales {
+    structure Bar<entity> {
+        // @Entity
+        // @Id
+        // @GeneratedValue(strategy = GenerationType.UUID)
+        string id,
+        string name,
+        string location,
+        // @OneToMany(mappedBy = "bar", cascade = CascadeType.ALL, orphanRemoval = true)
+        BarStockItem beverageStock
+    }
+    
+    structure BarStockItem<entity> {
+        // @Entity
+        // @Id
+        // @GeneratedValue(strategy = GenerationType.UUID)
+        string id,
+        string beverageTypeId,
+        int quantity,
+        int refillThreshold,
+        int maxCapacity,
+        Bar bar
+    }
+    
+    structure Purchase<entity> {
+        // @Entity
+        // @Id
+        // @GeneratedValue(strategy = GenerationType.UUID)
+        string id,
+        string barId,
+        string visitorId,
+        date timestamp,
+        double totalPrice,
+        PurchaseItem purchasedItems
+    }
+    
+    structure PurchaseItem<entity> {
+        // @Entity
+        // @Id
+        // @GeneratedValue(strategy = GenerationType.UUID)
+        string id,
+        string beverageTypeId,
+        int quantity,
+        double unitPrice,
+        double subtotal,
+        Purchase purchase
+    }
+    
+    structure RefillRequest<entity> {
+        // @Entity
+        // @Id
+        // @GeneratedValue(strategy = GenerationType.UUID)
+        string id,
+        string barId,
+        string beverageTypeId,
+        int requestedQuantity,
+        string status,
+        date createdAt,
+        date processedAt
+    }
+}
+
+context BottleDropEmpties {
+    structure BottleDropTransaction<entity> {
+        // @Entity
+        // @Id
+        string transactionId,
+        date dropDate,
+        string status,
+        double totalRefund,
+        DropPoint dropPoint,
+        EmptyBottle bottles,
+        TransferRequest transferRequest
+    }
+
+    structure DropPoint<entity> {
+        // @Entity
+        // @Id
+        string dropPointId,
+        string name,
+        string address,
+        string capacity
+    }
+    
+    structure EmptyBottle<entity> {
+        // @Entity
+        // @Id
+        string bottleId,
+        string barcode,
+        string bottleType,
+        string condition
+    }
+    
+    structure TransferRequest<entity> {
+        // @Entity
+        // @Id
+        string transferRequestId,
+        date requestedAt,
+        string status
+    }
+}
+
+context WarehouseSupply {
+    structure Warehouse<entity> {
+        // @Entity
+        // @Id
+        // @GeneratedValue(strategy = GenerationType.UUID)
+        string id,
+        string name,
+        string location,
+        int emptyBottleStock,
+        int emptyBottleCapacity,
+        WarehouseStockItem stockItems,
+        RefillRequest refillRequests,
+        SupplyDispatch supplyDispatches,
+        EmptiesTransfer emptiesTransfers
+    }
+    
+    structure WarehouseStockItem<entity> {
+        // @Entity
+        // @Id
+        // @GeneratedValue(strategy = GenerationType.UUID)
+        string id,
+        string beverageTypeId,
+        int quantity,
+        Warehouse warehouse
+    }
+    
+    structure SupplyDispatch<entity> {
+        // @Entity
+        // @Id
+        // @GeneratedValue(strategy = GenerationType.UUID)
+        string id,
+        string refillRequestId,
+        string barId,
+        string beverageTypeId,
+        int quantity,
+        string status,
+        Warehouse warehouse
+    }
+    
+    structure RefillRequest<entity> {
+        // @Entity
+        // @Id
+        // @GeneratedValue(strategy = GenerationType.UUID)
+        string id,
+        string barId,
+        string beverageTypeId,
+        int requestedQuantity,
+        int fulfilledQuantity,
+        string status,
+        Warehouse warehouse
+    }
+    
+    structure EmptiesTransfer<entity> {
+        // @Entity
+        // @Id
+        // @GeneratedValue(strategy = GenerationType.UUID)
+        string id,
+        string sourceBottleDropPointId,
+        int quantity,
+        string status,
+        Warehouse warehouse
+    }
+}

@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 @Component
+@SuppressWarnings({"rawtypes", "unchecked"})
 public class WarehouseClient {
 
     @Autowired
@@ -27,7 +28,7 @@ public class WarehouseClient {
     }
 
     public boolean sendEmptiesTransfer(String sourceBottleDropPointId, int quantity) {
-        return circuitBreakerFactory.create("sendEmptiesTransfer").run(
+        return (boolean) circuitBreakerFactory.create("sendEmptiesTransfer").run(
                 () -> {
                     String warehouseId = findOrCreateWarehouse();
 
@@ -95,7 +96,10 @@ public class WarehouseClient {
                                 Map.class
                         );
 
-                warehouseId = String.valueOf(created.getBody().get("id"));
+                Map body = created.getBody();
+                if (body != null) {
+                    warehouseId = String.valueOf(body.get("id"));
+                }
             } else {
                 warehouseId = String.valueOf(warehouses.get(0).get("id"));
             }
